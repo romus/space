@@ -126,6 +126,12 @@ func under(path, root string) bool {
 	return path == root || strings.HasPrefix(path, root+string(filepath.Separator))
 }
 
+// shared reports ~/Library and its direct children.
+func (c *Classifier) shared(path string) bool {
+	lib := filepath.Join(c.home, "Library")
+	return path == lib || filepath.Dir(path) == lib
+}
+
 // Path classifies an absolute path.
 func (c *Classifier) Path(path string) Class {
 	path = filepath.Clean(path)
@@ -136,8 +142,10 @@ func (c *Classifier) Path(path string) Class {
 			return Class{Kind: recipe.Special, Hint: o.hint, How: o.name + " recipe", RecipeID: o.id}
 		}
 		// A parent whose only purpose is the recipe's folder, like ~/.local
-		// for ~/.local/share/containers, is shown as the recipe too.
-		if under(o.path, path) && under(path, c.home) && path != c.home {
+		// for ~/.local/share/containers, is shown as the recipe too. Not
+		// ~/Library and the folders right inside it: they hold every
+		// application's data, and one recipe deep inside does not own them.
+		if under(o.path, path) && under(path, c.home) && path != c.home && !c.shared(path) {
 			return Class{Kind: recipe.Special, Hint: o.hint, How: o.name + " recipe", RecipeID: o.id}
 		}
 	}

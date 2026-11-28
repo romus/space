@@ -180,3 +180,31 @@ func TestFileTypes(t *testing.T) {
 		}
 	}
 }
+
+// A recipe deep inside ~/Library owns its own folder, not ~/Library.
+func TestARecipeInsideLibraryDoesNotOwnLibrary(t *testing.T) {
+	c := New("/Users/me", []recipe.Recipe{
+		fakeRecipe{"docker", "Docker", "docker desktop", "/Users/me/Library/Containers/com.docker.docker"},
+		fakeRecipe{"podman", "Podman", "podman machine", "/Users/me/.local/share/containers"},
+	})
+	for _, p := range []string{"/Users/me/Library", "/Users/me/Library/Containers"} {
+		if got := c.Path(p); got.Kind != recipe.Plain || !got.Protected || got.RecipeID != "" {
+			t.Errorf("%s must stay a protected folder, got %+v", p, got)
+		}
+	}
+	for _, p := range []string{
+		"/Users/me/Library/Containers/com.docker.docker",
+		"/Users/me/Library/Containers/com.docker.docker/Data/vms/0/data/Docker.raw",
+	} {
+		if got := c.Path(p); got.Kind != recipe.Special || got.RecipeID != "docker" || got.How != "Docker recipe" {
+			t.Errorf("%s belongs to the Docker recipe, got %+v", p, got)
+		}
+	}
+	if got := c.Path("/Users/me/Library/Containers/com.apple.mail"); got.Kind != recipe.Plain || got.RecipeID != "" {
+		t.Errorf("a neighbour of Docker's folder is ordinary, got %+v", got)
+	}
+	// Outside ~/Library the parents of a recipe's folder are still the recipe.
+	if got := c.Path("/Users/me/.local"); got.RecipeID != "podman" {
+		t.Errorf("~/.local leads only to Podman, got %+v", got)
+	}
+}

@@ -18,6 +18,7 @@ import (
 	"github.com/romus/space/internal/engine"
 	"github.com/romus/space/internal/humanize"
 	"github.com/romus/space/internal/recipes/agents"
+	"github.com/romus/space/internal/recipes/docker"
 	"github.com/romus/space/internal/recipes/git"
 	"github.com/romus/space/internal/recipes/podman"
 	"github.com/romus/space/internal/recipes/trash"
@@ -787,6 +788,8 @@ func (o *Overview) openRecipe(id string) tea.Cmd {
 	switch id {
 	case podman.ID:
 		return push(NewPodman(o.c, rs))
+	case docker.ID:
+		return push(NewDocker(o.c, rs))
 	case git.ID:
 		return push(NewGit(o.c, rs))
 	case agents.ClaudeID, agents.CodexID:

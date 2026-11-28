@@ -22,6 +22,7 @@ import (
 	"github.com/romus/space/internal/engine"
 	"github.com/romus/space/internal/humanize"
 	"github.com/romus/space/internal/recipes/agents"
+	_ "github.com/romus/space/internal/recipes/docker" // registers the recipe
 	"github.com/romus/space/internal/recipes/git"
 	_ "github.com/romus/space/internal/recipes/podman" // registers the recipe
 	"github.com/romus/space/internal/ui"
@@ -137,7 +138,7 @@ func Execute(build Build) int {
 		Short: "See what takes up your Mac's disk and clean it safely",
 		Long: "space shows folders and files by the room they take on disk, and removes them the right way:\n" +
 			"files and caches go to the Trash unless you ask to delete them, and things that cannot simply be deleted —\n" +
-			"a Podman machine, Git branches, Claude Code or Codex sessions — get a recipe with the right order of commands.\n\n" +
+			"Docker Desktop, a Podman machine, Git branches, Claude Code or Codex sessions — get a recipe with the right order of commands.\n\n" +
 			"Nothing runs without a plan, and the plan is exactly what will run.\n\n" +
 			"space opens the folder you start it in. Give a path to open another one:\n" +
 			"  space ~/Downloads\n" +

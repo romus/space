@@ -62,6 +62,7 @@ A recipe handles what you cannot simply delete.
 
 | Recipe | Owns | What it does |
 | --- | --- | --- |
+| Docker | `~/Library/Containers/com.docker.docker` | removes the images, containers, volumes and build cache you pick from Docker Desktop on this Mac, which then gives the freed space of its disk file back to macOS. Only shown when Docker Desktop is installed; every command names its own context, so a remote engine is never touched |
 | Podman | `~/.local/share/containers` | removes the images, containers and volumes you pick, runs `fstrim` inside the machine so macOS learns which blocks are free, then stops the machine and starts it again |
 | Claude Code | `~/.claude` | moves sessions you have not used for a while to the Trash, with their sub-agent logs and file checkpoints |
 | Codex | `~/.codex` | moves old session rollouts to the Trash and deletes old logs |
@@ -100,6 +101,10 @@ listed. Inside a repository, `space` goes straight to its branches.
 
 > The Podman recipe is tested against recorded command output only. It has
 > not yet been run against a real Podman machine.
+>
+> The Docker recipe reads a real Docker Desktop (4.100 with Docker 29.9), but
+> its removal steps have not been run against one yet, and how soon the disk
+> file shrinks after a removal has not been measured.
 
 ## Usage
 
@@ -198,7 +203,7 @@ pkg/recipe          the recipe contract
 internal/scan       parallel disk scanner
 internal/classify   which path is removed how
 internal/engine     runs plans: the only code that changes the disk
-internal/recipes    trash, podman, git, agents (Claude Code, Codex)
+internal/recipes    trash, docker, podman, git, agents (Claude Code, Codex)
 internal/ui         theme, drawing kit, screens
 internal/cli        commands
 ```

@@ -258,10 +258,14 @@ func TestRealGitCleanup(t *testing.T) {
 		t.Fatal("a worktree nobody marked stays")
 	}
 
-	// The backup brings the branch back, at the same commit.
-	bundles, _ := filepath.Glob(filepath.Join(r.BackupDir(), "web-*.bundle"))
+	// The bundle is in the Trash and nowhere else, and it brings the
+	// branch back at the same commit.
+	if left, _ := filepath.Glob(filepath.Join(r.BackupDir(), "*")); len(left) != 0 {
+		t.Fatalf("nothing stays in the folder the bundles pass through: %v", left)
+	}
+	bundles, _ := filepath.Glob(filepath.Join(home, ".Trash", "web-*.bundle"))
 	if len(bundles) != 1 {
-		t.Fatalf("one bundle for web, found %v", bundles)
+		t.Fatalf("one bundle for web in the Trash, found %v", bundles)
 	}
 	run(t, web, "bundle", "verify", "-q", bundles[0])
 	run(t, web, "fetch", "-q", bundles[0], "gone:gone", "refs/remotes/origin/stale:refs/remotes/origin/stale")
@@ -322,10 +326,10 @@ func TestRealGitMarkedByHand(t *testing.T) {
 	if got := branches(t, web); strings.Contains(got, "only") || !strings.Contains(got, "wt") {
 		t.Fatalf("the marked branch goes, the worktree's branch stays: %s", got)
 	}
-	// The branch that existed only here is in the backup.
-	bundles, _ := filepath.Glob(filepath.Join(r.BackupDir(), "*.bundle"))
+	// The branch that existed only here is in the bundle, in the Trash.
+	bundles, _ := filepath.Glob(filepath.Join(trash, "*.bundle"))
 	if len(bundles) != 1 || !strings.Contains(run(t, web, "bundle", "list-heads", bundles[0]), "refs/heads/only") {
-		t.Fatalf("the backup must hold the branch: %v", bundles)
+		t.Fatalf("the bundle in the Trash must hold the branch: %v", bundles)
 	}
 }
 

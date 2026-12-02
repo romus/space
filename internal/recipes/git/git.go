@@ -48,7 +48,7 @@ func (r *Recipe) Info() recipe.Info {
 		About: "Finds the Git repositories under this folder and removes the branches that are merged, " +
 			"gone on origin or pushed, then forgets them in the reflog and compacts .git. " +
 			"Branches with commits that exist nowhere else are never picked for you. " +
-			"What is deleted is saved to a bundle first and kept for 30 days.",
+			"What is not merged is saved to a bundle first, and the bundle goes to the Trash.",
 	}
 }
 

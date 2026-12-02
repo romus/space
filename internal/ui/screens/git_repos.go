@@ -60,7 +60,7 @@ func (g *Git) listLines() []string {
 				kit.Sp(muted, "Deleting a branch alone frees almost nothing: its commits stay in .git until the reflog expires."),
 			}, nil),
 			kit.Row(w, t.Base(), []kit.Span{
-				kit.Sp(muted, "The plan deletes, expires and compacts in one go. Backups keep unmerged work for 30 days, and its space too."),
+				kit.Sp(muted, "The plan deletes, expires and compacts in one go. Unmerged work goes to the Trash, and so does its space."),
 			}, nil))
 	}
 	repos, branches, bytes := g.totals()
@@ -102,7 +102,7 @@ func (g *Git) ruleBox() []string {
 		kit.Cell(muted, "also", 8),
 		kit.Sp(text, "p "), box(g.prune), kit.Sp(text, " prune stale origin refs    "),
 		kit.Sp(text, "c "), box(g.pack), kit.Sp(text, " compact .git    "),
-		kit.Sp(text, "b "), box(g.save), kit.Sp(text, " back up what is not merged"),
+		kit.Sp(text, "b "), box(g.save), kit.Sp(text, " save unmerged to the Trash"),
 	}
 	return []string{kit.Row(w, t.Base(), rule, hint), kit.Row(w, t.Base(), also, nil)}
 }

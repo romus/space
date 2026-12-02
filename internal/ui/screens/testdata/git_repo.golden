@@ -24,6 +24,6 @@ space  Recipes › ◆ Git › web                                              
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 only here — commits that exist on no remote. Never preselected; mark them yourself if you’re sure.
-Branches that are not merged are saved to a bundle first, so you can bring them back.
+Branches that are not merged go to the Trash as a bundle first, so you can bring them back.
 
 ␣ mark  m merged only  → open group  tab next tab  esc all repos                       7 branches · ≈ 780 MB  ▏⏎▕ plan

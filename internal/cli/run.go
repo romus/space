@@ -93,6 +93,9 @@ func outcome(out io.Writer, res engine.Result, home string) error {
 		humanize.Bytes(res.FreeAfter), humanize.Bytes(res.Reclaimed()))
 	if res.Trashed > 0 {
 		fmt.Fprintf(out, "%s moved to the Trash: space comes back when you empty it.\n", humanize.Bytes(res.Trashed))
+		if res.Plan.TrashNote != "" {
+			fmt.Fprintln(out, res.Plan.TrashNote)
+		}
 	}
 	failures := res.Failures()
 	if n := len(failures); n > 0 {

@@ -12,7 +12,7 @@ import (
 
 // The names the steps fold under on the plan screen.
 const (
-	kindBackup    = "Back up branches"
+	kindBackup    = "Save unmerged branches to the Trash"
 	kindDelete    = "Delete branches"
 	kindPrune     = "Prune stale refs"
 	kindWorktrees = "Remove worktrees"
@@ -22,7 +22,7 @@ const (
 )
 
 // repoSteps is the plan for one repository, in the order that keeps it
-// safe: save, delete, and only then forget and repack.
+// safe: save to the Trash, delete, and only then forget and repack.
 func (r *Recipe) repoSteps(p *picked, total sums, compact, backup bool, now time.Time) []recipe.Step {
 	repo := p.repo
 	step := func(s recipe.Step) recipe.Step {
@@ -31,7 +31,7 @@ func (r *Recipe) repoSteps(p *picked, total sums, compact, backup bool, now time
 	}
 	var steps []recipe.Step
 
-	// What needs a backup: branches whose commits would be out of reach.
+	// What is saved: branches whose commits would be out of reach.
 	// A merged branch needs none, its commits stay; nor does a pushed one,
 	// which origin's own branch still holds. The log keeps the commit each
 	// deleted branch pointed at.
@@ -46,25 +46,18 @@ func (r *Recipe) repoSteps(p *picked, total sums, compact, backup bool, now time
 			save = append(save, remotes+it.Title)
 		}
 	}
-	// Without a backup, deleting what is not merged cannot be undone once
-	// the history is forgotten.
+	// Without the bundle, deleting what is not merged cannot be undone
+	// once the history is forgotten.
 	undo := backup || len(save) == 0
 	lost := "The log keeps the commit of each."
-	if !undo {
-		lost = "Not backed up: the unmerged ones are gone for good once the history is forgotten."
+	switch {
+	case !undo:
+		lost = "Not saved: the unmerged ones are gone for good once the history is forgotten."
+	case len(save) > 0:
+		lost += " The unmerged ones are in the bundle in the Trash."
 	}
 	if backup && len(save) > 0 {
-		file := r.bundlePath(repo, now)
-		args := append([]string{"bundle", "create", file}, save...)
-		if repo.Base != "" {
-			args = append(args, "--not", repo.Base)
-		}
-		steps = append(steps, step(recipe.Step{
-			Title: "Back up " + count(len(save), "branch", "branches"), Safe: true,
-			Kind: kind(kindBackup, "one file per repo, kept 30 days"),
-			Why:  "To bring one back: git fetch " + humanize.Tilde(file, r.env.Home) + " <branch>:<branch>",
-			Cmd:  stepCmd(repo.Path, args...),
-		}))
+		steps = append(steps, r.saveSteps(repo, save, now, step)...)
 	}
 	if len(p.branches) > 0 {
 		steps = append(steps, step(recipe.Step{
@@ -108,6 +101,33 @@ func (r *Recipe) repoSteps(p *picked, total sums, compact, backup bool, now time
 		}))
 	}
 	return steps
+}
+
+// saveSteps writes what would be out of reach to a bundle and moves the
+// bundle to the Trash at once: the branches can come back until the Trash
+// is emptied, and nothing is kept anywhere else.
+func (r *Recipe) saveSteps(repo Repo, save []string, now time.Time, step func(recipe.Step) recipe.Step) []recipe.Step {
+	file := r.bundlePath(repo, now)
+	args := append([]string{"bundle", "create", file}, save...)
+	if repo.Base != "" {
+		args = append(args, "--not", repo.Base)
+	}
+	what := kind(kindBackup, "one bundle per repo")
+	return []recipe.Step{
+		step(recipe.Step{
+			Title: "Bundle " + count(len(save), "branch", "branches"), Safe: true,
+			Kind: what,
+			Why: "To bring one back, take " + filepath.Base(file) +
+				" out of the Trash, then: git fetch <that file> <branch>:<branch>",
+			Cmd: stepCmd(repo.Path, args...),
+		}),
+		step(recipe.Step{
+			Title: "Move the bundle to the Trash", Reversible: true,
+			Kind:   what,
+			Why:    "The unmerged branches can come back until the Trash is emptied.",
+			Remove: &recipe.Remove{Paths: []string{file}, ToTrash: true, Root: r.BackupDir()},
+		}),
+	}
 }
 
 // worktreeSteps moves the marked worktrees to the Trash, where they can

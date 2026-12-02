@@ -267,9 +267,12 @@ func TestPlanSteps(t *testing.T) {
 		got = append(got, s.Group+" | "+s.Tag()+" | "+strings.ReplaceAll(cmd, r.env.Home, "~"))
 	}
 	const g = "git -C /w/web -c core.hooksPath=/dev/null -c core.fsmonitor=false "
+	bundle := "~/.local/state/space/git/web-" + mark("/w/web") + "-20261127-150405.bundle"
 	want := []string{
 		" | SAFE | mkdir -p ~/.local/state/space/git",
-		"web | SAFE | " + g + "bundle create ~/.local/state/space/git/web-" + mark("/w/web") + "-20261127-150405.bundle refs/heads/exp/webgl refs/remotes/origin/old --not refs/heads/main",
+		"web | SAFE | " + g + "bundle create " + bundle + " refs/heads/exp/webgl refs/remotes/origin/old --not refs/heads/main",
+		// The bundle goes to the Trash before anything is deleted.
+		"web | REVERSIBLE | trash " + bundle + " (in ~/.local/state/space/git)",
 		"web | REVERSIBLE | " + g + "branch -D fix/login exp/webgl",
 		"web | REVERSIBLE | " + g + "branch -d -r origin/old",
 		"web | REVERSIBLE | trash /w/web-hotfix (in /w)",
@@ -285,13 +288,29 @@ func TestPlanSteps(t *testing.T) {
 	if plan.Parallel != 4 || plan.GroupNoun != "repo" || plan.Reclaim != 792_000_000 || plan.ToTrash != 5_000_000 {
 		t.Fatalf("plan: parallel=%d noun=%q reclaim=%d trash=%d", plan.Parallel, plan.GroupNoun, plan.Reclaim, plan.ToTrash)
 	}
-	if plan.Steps[2].Kind != "Delete branches\t2 in total" || plan.Steps[1].Title != "Back up 2 branches" {
-		t.Fatalf("titles: %q %q", plan.Steps[2].Kind, plan.Steps[1].Title)
+	if plan.Steps[3].Kind != "Delete branches\t2 in total" || plan.Steps[1].Title != "Bundle 2 branches" {
+		t.Fatalf("titles: %q %q", plan.Steps[3].Kind, plan.Steps[1].Title)
+	}
+	// Both halves of the save fold into one line of the plan, the first.
+	if k := "Save unmerged branches to the Trash\tone bundle per repo"; plan.Steps[1].Kind != k || plan.Steps[2].Kind != k {
+		t.Fatalf("kinds: %q %q", plan.Steps[1].Kind, plan.Steps[2].Kind)
+	}
+	if !strings.Contains(plan.Steps[3].Why, "in the bundle in the Trash") {
+		t.Fatalf("deleting says where the unmerged ones went: %q", plan.Steps[3].Why)
 	}
 	if strings.Join(plan.Notes, "|") != "skipped\told — uncommitted changes|"+
-		"backups\tkept 30 days in ~/.local/state/space/git — the space of unmerged branches comes back then|"+
+		"bundles\tin the Trash — the space of unmerged branches comes back when it is emptied|"+
 		"untouched\tbranches on origin · stashes · tags · working files" {
 		t.Fatalf("notes: %q", plan.Notes)
+	}
+	if plan.TrashNote == "" || plan.Summary[len(plan.Summary)-1] != "unmerged work\tone bundle per repo, in the Trash" {
+		t.Fatalf("the done screen must say what the Trash holds: %q %q", plan.TrashNote, plan.Summary)
+	}
+	// No promise of a time: the bundle lasts as long as the Trash does.
+	for _, s := range plan.Steps {
+		if strings.Contains(s.Title+s.Kind+s.Why, "30 days") {
+			t.Fatalf("a step still promises 30 days: %+v", s)
+		}
 	}
 }
 
@@ -317,19 +336,22 @@ func TestPlanToggles(t *testing.T) {
 		t.Fatal("nothing comes back without compacting")
 	}
 
-	// Without a backup nothing is saved, and deleting what is not merged
+	// Without the bundle nothing is saved, and deleting what is not merged
 	// is no longer something that can be undone.
 	plan, err = r.Plan(sel, recipe.Options{Toggles: map[string]bool{ToggleBackup: false}})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, s := range plan.Steps {
-		if strings.Contains(strings.Join(s.Cmd, " "), "bundle") || s.Title == "Create the backup folder" {
-			t.Fatalf("no backup was asked for: %s", s.Title)
+		if strings.Contains(strings.Join(s.Cmd, " "), "bundle") || strings.Contains(s.Title, "bundle") || strings.HasPrefix(strings.Join(s.Cmd, " "), "mkdir") {
+			t.Fatalf("no bundle was asked for: %s", s.Title)
 		}
-		if strings.HasPrefix(s.Title, "Delete") && (s.Reversible || !strings.Contains(s.Why, "Not backed up")) {
-			t.Fatalf("deleting an unmerged branch without a backup cannot be undone: %+v", s)
+		if strings.HasPrefix(s.Title, "Delete") && (s.Reversible || !strings.Contains(s.Why, "Not saved")) {
+			t.Fatalf("deleting an unmerged branch without a bundle cannot be undone: %+v", s)
 		}
+	}
+	if plan.TrashNote != "" {
+		t.Fatalf("nothing of the branches is in the Trash: %q", plan.TrashNote)
 	}
 
 	// Nothing marked and nothing to compact: there is no plan to show.
@@ -341,14 +363,17 @@ func TestPlanToggles(t *testing.T) {
 	}
 }
 
-func TestOldBackupsAreRemoved(t *testing.T) {
+// Bundles that are still in the folder, whatever their age, follow the
+// others to the Trash: those of a version that kept them there, and those
+// a run could not move.
+func TestLeftoverBundlesGoToTheTrash(t *testing.T) {
 	r, sel := planner(t)
 	dir := r.BackupDir()
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	now := r.env.Now()
-	for name, age := range map[string]time.Duration{"old.bundle": 31 * 24 * time.Hour, "new.bundle": 29 * 24 * time.Hour, "notes.txt": 90 * 24 * time.Hour} {
+	for name, age := range map[string]time.Duration{"old.bundle": 31 * 24 * time.Hour, "new.bundle": time.Hour, "notes.txt": 90 * 24 * time.Hour} {
 		path := filepath.Join(dir, name)
 		if err := os.WriteFile(path, []byte("x"), 0o644); err != nil {
 			t.Fatal(err)
@@ -360,8 +385,24 @@ func TestOldBackupsAreRemoved(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := plan.Steps[1]
-	if s.Remove == nil || len(s.Remove.Paths) != 1 || filepath.Base(s.Remove.Paths[0]) != "old.bundle" ||
-		!s.Remove.ToTrash || s.Remove.Root != dir || s.Group != "" {
-		t.Fatalf("only bundles past 30 days go, to the Trash, once for all: %+v", s)
+	if s.Remove == nil || !s.Remove.ToTrash || s.Remove.Root != dir || s.Group != "" || !s.Reversible ||
+		s.Title != "Move 2 earlier bundles to the Trash" {
+		t.Fatalf("what is left goes to the Trash, once for all: %+v", s)
+	}
+	var names []string
+	for _, p := range s.Remove.Paths {
+		names = append(names, filepath.Base(p))
+	}
+	if strings.Join(names, " ") != "new.bundle old.bundle" {
+		t.Fatalf("every bundle and nothing else: %v", names)
+	}
+
+	// They go even when this run saves nothing itself.
+	plan, err = r.Plan(sel, recipe.Options{Toggles: map[string]bool{ToggleBackup: false}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := plan.Steps[0]; s.Remove == nil || len(s.Remove.Paths) != 2 || plan.TrashNote == "" {
+		t.Fatalf("the leftovers go with or without a new bundle, and the done screen says so: %+v", s)
 	}
 }

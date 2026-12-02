@@ -2,7 +2,7 @@ space  Recipes › ◆ Git · ~/work                                            
 
 ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
 │ keep    main master develop  +  the main and current branch  +  anything not pushed                    e edit rule │
-│ also    p [✓] prune stale origin refs    c [✓] compact .git    b [✓] back up what is not merged                    │
+│ also    p [✓] prune stale origin refs    c [✓] compact .git    b [✓] save unmerged to the Trash                    │
 ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
     REPOSITORY                    .GIT  BRANCHES OUT   RECLAIM ≈   NOTE
@@ -24,6 +24,6 @@ space  Recipes › ◆ Git · ~/work                                            
 
 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 Deleting a branch alone frees almost nothing: its commits stay in .git until the reflog expires.
-The plan deletes, expires and compacts in one go. Backups keep unmerged work for 30 days, and its space too.
+The plan deletes, expires and compacts in one go. Unmerged work goes to the Trash, and so does its space.
 
 ␣ include repo  → its branches  e rule  esc back                             2 repos · 7 branches · ≈ 780 MB  ▏⏎▕ plan

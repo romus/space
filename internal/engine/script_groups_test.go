@@ -16,7 +16,7 @@ import (
 func TestScriptWithGroups(t *testing.T) {
 	plan := recipe.Plan{Title: "Git", Parallel: 4, GroupNoun: "repo", Steps: []recipe.Step{
 		{Title: "Create the backup folder", Cmd: []string{"mkdir", "-p", "/Users/me/.local/state/space/git"}, Safe: true},
-		{Title: "Back up 2 branches", Group: "web", Safe: true, Why: "One file, kept 30 days.",
+		{Title: "Back up 2 branches", Group: "web", Safe: true, Why: "One file, moved to the Trash.",
 			Cmd: []string{"git", "-C", "/Users/me/work/web", "bundle", "create", "/tmp/web.bundle", "a", "b"}},
 		{Title: "Delete 2 branches", Group: "web", Reversible: true,
 			Cmd: []string{"git", "-C", "/Users/me/work/web", "branch", "-D", "a", "b"}},
@@ -38,7 +38,7 @@ mkdir -p /Users/me/.local/state/space/git
 # ── web ──
 {
   # 2. Back up 2 branches — SAFE
-  #    One file, kept 30 days.
+  #    One file, moved to the Trash.
   git -C /Users/me/work/web bundle create /tmp/web.bundle a b &&
   # 3. Delete 2 branches — REVERSIBLE
   git -C /Users/me/work/web branch -D a b

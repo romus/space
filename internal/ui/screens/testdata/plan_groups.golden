@@ -2,10 +2,10 @@ space  Recipes › Git · ~/work › Plan
 
 Up to 5 steps in each of 6 repos  4 at a time · ≈ 3 m 0 s · nothing has run yet
 
-  1  Create the backup folder                                                                                    SAFE
+  1  Create the bundle folder                                                                                    SAFE
      $ mkdir -p ~/.local/state/space/git
 
-  2  Back up branches  one file per repo, kept 30 days                                                           SAFE
+  2  Save unmerged branches to the Trash  one bundle per repo                                                    SAFE
      $ git -C ~/work/ml-experiments bundle create ~/.local/state/space/git/ml-experiments.bundle fix/login exp/webgl…
 
   3  Delete branches  30 in total                                                                          REVERSIBLE

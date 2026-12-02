@@ -249,6 +249,19 @@ func TestDoneScreen(t *testing.T) {
 		FreeBefore: 82_000_000_000, FreeAfter: 82_000_000_000, Trashed: 20_500_000_000}
 	wantAll(t, text(t, NewDone(c, PlanSpec{Plan: trashed.Plan}, trashed), c),
 		"Moved 20.5 GB to the Trash", "Space comes back when the Trash is emptied", "e empty Trash")
+
+	// A plan that put something there the user may still want says so,
+	// right where emptying the Trash is offered.
+	const held = "The unmerged branches are in the Trash too: emptying it drops them for good."
+	if strings.Contains(text(t, NewDone(c, PlanSpec{Plan: trashed.Plan}, trashed), c), held) {
+		t.Fatal("no note without a plan that asks for one")
+	}
+	trashed.Plan.TrashNote = held
+	wantAll(t, text(t, NewDone(c, PlanSpec{Plan: trashed.Plan}, trashed), c), held, "e empty Trash")
+	trashed.Trashed = 0
+	if strings.Contains(text(t, NewDone(c, PlanSpec{Plan: trashed.Plan}, trashed), c), held) {
+		t.Fatal("nothing reached the Trash: the note has no place")
+	}
 }
 
 func TestScreensSurviveNarrowWindows(t *testing.T) {

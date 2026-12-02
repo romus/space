@@ -11,10 +11,8 @@ import (
 	"time"
 )
 
-// KeepBackups is how long the bundles of deleted branches are kept.
-const KeepBackups = 30 * 24 * time.Hour
-
-// BackupDir is where the bundles go: ~/.local/state/space/git.
+// BackupDir is the folder a bundle is written to on its way to the Trash:
+// ~/.local/state/space/git. Nothing stays there after a run that went well.
 func (r *Recipe) BackupDir() string { return filepath.Join(r.env.StateDir, "git") }
 
 // bundlePath names the bundle of one repository for one run. Two
@@ -34,21 +32,19 @@ func (r *Recipe) bundlePath(repo Repo, now time.Time) string {
 	return filepath.Join(r.BackupDir(), name)
 }
 
-// oldBackups lists the bundles that are past their time.
-func (r *Recipe) oldBackups(now time.Time) []string {
+// leftovers lists the bundles still in the folder: those of a version that
+// kept them there, and those a run could not move to the Trash.
+func (r *Recipe) leftovers() []string {
 	entries, err := os.ReadDir(r.BackupDir())
 	if err != nil {
 		return nil
 	}
 	var out []string
 	for _, e := range entries {
-		info, err := e.Info()
-		if err != nil || e.IsDir() || !strings.HasSuffix(e.Name(), ".bundle") {
+		if e.IsDir() || !strings.HasSuffix(e.Name(), ".bundle") {
 			continue
 		}
-		if now.Sub(info.ModTime()) > KeepBackups {
-			out = append(out, filepath.Join(r.BackupDir(), e.Name()))
-		}
+		out = append(out, filepath.Join(r.BackupDir(), e.Name()))
 	}
 	return out
 }

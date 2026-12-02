@@ -130,6 +130,9 @@ func (d *Done) Lines() []string {
 	}
 	if res.Trashed > 0 {
 		note("Space comes back when the Trash is emptied — press e.")
+		if d.spec.Plan.TrashNote != "" {
+			note(d.spec.Plan.TrashNote)
+		}
 		if float64(reclaimed) > noise {
 			sub += " · " + humanize.Bytes(res.Trashed) + " in the Trash"
 		}

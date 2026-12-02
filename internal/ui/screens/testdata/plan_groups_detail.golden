@@ -2,13 +2,13 @@ space  Recipes › Git · ~/work › Plan
 
 ml-experiments  repo 1 of 6 · step 2 of 4
 
-  1  Create the backup folder                                                                                    SAFE
+  1  Create the bundle folder                                                                                    SAFE
      $ mkdir -p ~/.local/state/space/git
-     Bundles of deleted branches are kept there for 30 days.
+     A bundle is written there and moved to the Trash at once.
 
-  2  Back up 2 branches                                                                                          SAFE
+  2  Bundle 2 branches                                                                                           SAFE
      $ git -C ~/work/ml-experiments bundle create ~/.local/state/space/git/ml-experiments.bundle fix/login exp/webgl…
-     Brings a deleted branch back with git fetch.
+     To bring one back, take the bundle out of the Trash, then git fetch.
 
   3  Delete 5 branches                                                                                     REVERSIBLE
      $ git -C ~/work/ml-experiments branch -D fix/login feat/old exp/webgl a b

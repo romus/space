@@ -37,7 +37,7 @@ type Git struct {
 	marks map[string]bool   // what the user set by hand
 	prune bool              // drop stale origin refs
 	pack  bool              // forget in the reflog and compact
-	save  bool              // back up what is not merged first
+	save  bool              // save what is not merged to the Trash first
 
 	cur, off   int
 	open       int // the repository shown on its own, or -1 for the list

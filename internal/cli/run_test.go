@@ -91,3 +91,19 @@ func TestOutcomeReportsUnfinishedGroups(t *testing.T) {
 		t.Fatalf("every group finished, yet: %v", err)
 	}
 }
+
+// What a plan says about the Trash is printed only when something went there.
+func TestOutcomeSaysWhatTheTrashHolds(t *testing.T) {
+	const held = "The unmerged branches are in the Trash too: emptying it drops them for good."
+	plan := groupedPlan()
+	plan.TrashNote = held
+	res := engine.Result{Plan: plan, Failed: -1, Steps: make([]engine.StepResult, 4)}
+	var b bytes.Buffer
+	if outcome(&b, res, ""); strings.Contains(b.String(), held) {
+		t.Fatalf("nothing reached the Trash:\n%s", b.String())
+	}
+	res.Trashed = 3 << 20
+	if outcome(&b, res, ""); !strings.Contains(b.String(), "moved to the Trash") || !strings.Contains(b.String(), held) {
+		t.Fatalf("the note belongs under the Trash line:\n%s", b.String())
+	}
+}

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/romus/space/internal/humanize"
 	"github.com/romus/space/pkg/recipe"
@@ -17,7 +16,7 @@ import (
 const (
 	TogglePrune   = "prune"   // drop the origin/* refs origin no longer has
 	ToggleCompact = "compact" // forget in the reflog and repack
-	ToggleBackup  = "backup"  // save what is not merged to a bundle first
+	ToggleBackup  = "backup"  // save what is not merged to a bundle in the Trash first
 )
 
 // picked is what a plan takes from one repository.
@@ -46,7 +45,7 @@ func (r *Recipe) Plan(sel []recipe.Item, opt recipe.Options) (recipe.Plan, error
 		Toggles: []recipe.Toggle{
 			{Key: TogglePrune, Label: "prune stale origin refs", On: prune},
 			{Key: ToggleCompact, Label: "compact .git", On: compact},
-			{Key: ToggleBackup, Label: "back up first", On: backup},
+			{Key: ToggleBackup, Label: "save unmerged to the Trash", On: backup},
 		},
 	}
 	var steps []recipe.Step
@@ -68,7 +67,8 @@ func (r *Recipe) Plan(sel []recipe.Item, opt recipe.Options) (recipe.Plan, error
 	if len(steps) == 0 {
 		return recipe.Plan{}, errors.New("nothing to do: no branch is marked and compacting is off")
 	}
-	plan.Steps = append(r.before(backups, now), steps...)
+	left := r.leftovers()
+	plan.Steps = append(r.before(backups, left), steps...)
 	plan.Notes = r.notes(backups)
 	plan.Seconds = max(5, seconds/min(Parallel, repos))
 	plan.Summary = []string{
@@ -76,7 +76,10 @@ func (r *Recipe) Plan(sel []recipe.Item, opt recipe.Options) (recipe.Plan, error
 		"branches deleted\t" + humanize.Count(int64(total.branches)),
 	}
 	if backups {
-		plan.Summary = append(plan.Summary, "backups\t"+humanize.Tilde(r.BackupDir(), r.env.Home)+" · kept 30 days")
+		plan.Summary = append(plan.Summary, "unmerged work\tone bundle per repo, in the Trash")
+	}
+	if backups || len(left) > 0 {
+		plan.TrashNote = "The unmerged branches are in the Trash too: emptying it drops them for good."
 	}
 	return plan, nil
 }
@@ -128,29 +131,29 @@ func totals(picks []*picked) sums {
 	return s
 }
 
-// before is what runs once, ahead of the repositories: the folder for the
-// backups, and the backups that are past their time.
-func (r *Recipe) before(backups bool, now time.Time) []recipe.Step {
+// before is what runs once, ahead of the repositories: the folder the
+// bundles pass through, and the bundles an earlier run left in it.
+func (r *Recipe) before(backups bool, left []string) []recipe.Step {
 	var steps []recipe.Step
 	if backups {
 		steps = append(steps, recipe.Step{
-			Title: "Create the backup folder", Safe: true,
-			Why: "Deleted branches are saved there as bundles and kept for 30 days.",
+			Title: "Create the bundle folder", Safe: true,
+			Why: "A bundle is written there and moved to the Trash at once.",
 			Cmd: []string{"mkdir", "-p", r.BackupDir()},
 		})
 	}
-	if old := r.oldBackups(now); len(old) > 0 {
+	if len(left) > 0 {
 		steps = append(steps, recipe.Step{
-			Title: "Remove " + humanize.Plural(len(old), "backup") + " older than 30 days", Reversible: true,
-			Why:    "Bundles of branches deleted more than 30 days ago.",
-			Remove: &recipe.Remove{Paths: old, ToTrash: true, Root: r.BackupDir()},
+			Title: "Move " + humanize.Plural(len(left), "earlier bundle") + " to the Trash", Reversible: true,
+			Why:    "Bundles an earlier run left in " + humanize.Tilde(r.BackupDir(), r.env.Home) + ".",
+			Remove: &recipe.Remove{Paths: left, ToTrash: true, Root: r.BackupDir()},
 		})
 	}
 	return steps
 }
 
 // notes are the lines under the folded plan: what is skipped, where the
-// backups go, and what the plan never touches.
+// bundles go, and what the plan never touches.
 func (r *Recipe) notes(backups bool) []string {
 	var skipped []string
 	for _, repo := range r.Repos() {
@@ -163,10 +166,9 @@ func (r *Recipe) notes(backups bool) []string {
 		notes = append(notes, "skipped\t"+strings.Join(skipped, " · "))
 	}
 	if backups {
-		// A backup holds what it saves: that part of the space is not back
-		// until the backup goes.
-		notes = append(notes, "backups\tkept 30 days in "+humanize.Tilde(r.BackupDir(), r.env.Home)+
-			" — the space of unmerged branches comes back then")
+		// A bundle holds what it saves: that part of the space is not back
+		// until the Trash is emptied.
+		notes = append(notes, "bundles\tin the Trash — the space of unmerged branches comes back when it is emptied")
 	}
 	return append(notes, "untouched\tbranches on origin · stashes · tags · working files")
 }

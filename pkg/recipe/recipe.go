@@ -161,6 +161,9 @@ type Plan struct {
 	Metric   *Metric
 	Summary  []string // lines for the done screen: "images  14 → 8"
 	After    []Action
+	// TrashNote is said on the done screen next to "empty Trash", when the
+	// run moved something there that the user may still want.
+	TrashNote string
 
 	// Parallel is how many groups run at once; 0 or 1 means one at a time.
 	Parallel int

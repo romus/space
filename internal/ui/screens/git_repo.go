@@ -138,7 +138,7 @@ func (g *Git) tabNotes() []string {
 	}
 	return []string{
 		row(kit.Sp(t.S(t.Danger), "only here"), kit.Sp(muted, " — commits that exist on no remote. Never preselected; mark them yourself if you’re sure.")),
-		row(kit.Sp(muted, "Branches that are not merged are saved to a bundle first, so you can bring them back.")),
+		row(kit.Sp(muted, "Branches that are not merged go to the Trash as a bundle first, so you can bring them back.")),
 	}
 }
 

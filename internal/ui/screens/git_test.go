@@ -189,11 +189,11 @@ func TestGitRepositories(t *testing.T) {
 		t.Fatal("without pruning the note does not promise it")
 	}
 	hit(g, "p", "b")
-	wantAll(t, text(t, g, c), "b [ ] back up what is not merged")
+	wantAll(t, text(t, g, c), "b [ ] save unmerged to the Trash")
 	_, cmd := g.Update(pressMsg("enter"))
 	for _, s := range cmd().(PushMsg).Screen.(*Plan).spec.Plan.Steps {
-		if strings.HasPrefix(s.Title, "Back up") {
-			t.Fatal("with backups off the plan saves nothing")
+		if strings.Contains(s.Title, "undle") {
+			t.Fatal("with saving off the plan bundles nothing")
 		}
 	}
 }
@@ -277,10 +277,10 @@ func TestGitOneRepository(t *testing.T) {
 		t.Fatal("enter opens the plan")
 	}
 	s := text(t, msg.Screen, c)
-	wantAll(t, s, "Recipes › Git · ~/work › Plan", "7 steps in web", "Delete branches  5 in total",
+	wantAll(t, s, "Recipes › Git · ~/work › Plan", "8 steps in web", "Save unmerged branches to the Trash  one bundle per repo", "Delete branches  5 in total",
 		"Prune stale refs", "Remove worktrees", "$ trash ~/work/web-hotfix",
 		"skipped    legacy — uncommitted changes", "run in 1 repo · ≈ 780 MB")
-	if p := msg.Screen.(*Plan); !p.irreversible() || len(p.spec.Plan.Steps) != 8 || p.spec.Rebuild == nil {
+	if p := msg.Screen.(*Plan); !p.irreversible() || len(p.spec.Plan.Steps) != 9 || p.spec.Rebuild == nil {
 		t.Fatalf("the plan forgets and compacts, and can be rebuilt: %d steps", len(p.spec.Plan.Steps))
 	}
 
@@ -290,7 +290,7 @@ func TestGitOneRepository(t *testing.T) {
 	}
 	// From the list the plan covers every included repository.
 	_, cmd = g.Update(pressMsg("enter"))
-	wantAll(t, text(t, cmd().(PushMsg).Screen, c), "Up to 7 steps in each of 2 repos", "4 at a time", "in         web · api", "  2  Back up branches")
+	wantAll(t, text(t, cmd().(PushMsg).Screen, c), "Up to 8 steps in each of 2 repos", "4 at a time", "in         web · api", "  2  Save unmerged branches to the Trash")
 }
 
 func TestGitInsideARepository(t *testing.T) {

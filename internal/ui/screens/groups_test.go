@@ -28,16 +28,16 @@ func repoPlan(home string, names ...string) recipe.Plan {
 			"skipped\tlegacy-billing — uncommitted changes · sandbox — detached HEAD",
 			"untouched\tbranches on GitHub · stashes · tags · working files",
 		},
-		Steps: []recipe.Step{{Title: "Create the backup folder", Safe: true,
-			Why: "Bundles of deleted branches are kept there for 30 days.",
+		Steps: []recipe.Step{{Title: "Create the bundle folder", Safe: true,
+			Why: "A bundle is written there and moved to the Trash at once.",
 			Cmd: []string{"mkdir", "-p", home + "/.local/state/space/git"}}},
 	}
 	for _, name := range names {
 		repo := home + "/work/" + name
 		git := func(args ...string) []string { return append([]string{"git", "-C", repo}, args...) }
 		p.Steps = append(p.Steps,
-			recipe.Step{Group: name, Title: "Back up 2 branches", Kind: "Back up branches\tone file per repo, kept 30 days", Safe: true,
-				Why: "Brings a deleted branch back with git fetch.",
+			recipe.Step{Group: name, Title: "Bundle 2 branches", Kind: "Save unmerged branches to the Trash\tone bundle per repo", Safe: true,
+				Why: "To bring one back, take the bundle out of the Trash, then git fetch.",
 				Cmd: git("bundle", "create", home+"/.local/state/space/git/"+name+".bundle", "fix/login", "exp/webgl", "--not", "main")},
 			recipe.Step{Group: name, Title: "Delete 5 branches", Kind: "Delete branches\t30 in total", Reversible: true,
 				Why: "Merged, gone on origin, or pushed. Undo from the bundle.",
@@ -95,7 +95,7 @@ func TestPlanFoldsGroups(t *testing.T) {
 func TestPlanFoldOpensOneGroup(t *testing.T) {
 	p, c := foldScreen(theme.DarkTheme())
 	var s Screen = p
-	s = press(s, "j") // Back up branches
+	s = press(s, "j") // Save unmerged branches to the Trash
 	s = press(s, "j") // Delete branches
 	s = press(s, "l")
 	if !p.fold.detail || p.cur != 2 {
@@ -223,7 +223,7 @@ func TestRunWithGroups(t *testing.T) {
 	r := groupRunScreen(c)
 	s := text(t, r, c)
 	wantAll(t, s, "Recipes › Git · ~/work › Running", "1 of 6 repos", "· 1 failed", "running web · api",
-		"✓  Create the backup folder", "✓  ml-experiments", "4/4", "14 s",
+		"✓  Create the bundle folder", "✓  ml-experiments", "4/4", "14 s",
 		"✗  indexer", "1/4", "Delete 5 branches: git exited with status 128", "failed",
 		"web", "1/5", "·  docs", "0/4",
 		// The box follows web: the row that began first stays in view.

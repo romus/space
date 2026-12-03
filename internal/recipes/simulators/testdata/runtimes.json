@@ -1,0 +1,81 @@
+{
+  "A0000001-0000-4000-8000-000000000000": {
+    "build": "23E254a",
+    "deletable": true,
+    "identifier": "A0000001-0000-4000-8000-000000000000",
+    "kind": "Patchable Cryptex Disk Image",
+    "lastUsedAt": "2026-12-02T10:29:51Z",
+    "mountPath": "/Library/Developer/CoreSimulator/Volumes/iOS_23E254a",
+    "parentMountPath": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/0000000000000000000000000000000000000001.asset/AssetData",
+    "path": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/0000000000000000000000000000000000000001.asset/AssetData/Restore/094-99015-001.dmg",
+    "platformIdentifier": "com.apple.platform.iphonesimulator",
+    "runtimeBundlePath": "/Library/Developer/CoreSimulator/Volumes/iOS_23E254a/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.4.simruntime",
+    "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-4",
+    "signatureState": "Verified",
+    "sizeBytes": 8485014416,
+    "state": "Ready",
+    "supportedArchitectures": [
+      "arm64"
+    ],
+    "version": "26.4.1"
+  },
+  "A0000002-0000-4000-8000-000000000000": {
+    "build": "23F77",
+    "deletable": true,
+    "identifier": "A0000002-0000-4000-8000-000000000000",
+    "kind": "Patchable Cryptex Disk Image",
+    "lastUsedAt": "2026-11-28T21:38:27Z",
+    "mountPath": "/Library/Developer/CoreSimulator/Volumes/iOS_23F77",
+    "parentMountPath": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/0000000000000000000000000000000000000002.asset/AssetData",
+    "path": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/0000000000000000000000000000000000000002.asset/AssetData/Restore/094-56039-099.dmg",
+    "platformIdentifier": "com.apple.platform.iphonesimulator",
+    "runtimeBundlePath": "/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime",
+    "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+    "signatureState": "Verified",
+    "sizeBytes": 8494282293,
+    "state": "Ready",
+    "supportedArchitectures": [
+      "arm64"
+    ],
+    "version": "26.5"
+  },
+  "A0000003-0000-4000-8000-000000000000": {
+    "build": "24A434",
+    "deletable": true,
+    "identifier": "A0000003-0000-4000-8000-000000000000",
+    "kind": "Patchable Cryptex Disk Image",
+    "mountPath": "/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.XXXXXX",
+    "parentMountPath": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/0000000000000000000000000000000000000003.asset/AssetData",
+    "path": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/0000000000000000000000000000000000000003.asset/AssetData",
+    "platformIdentifier": "com.apple.platform.iphonesimulator",
+    "runtimeBundlePath": "/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.434.0.XXXXXX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.0.simruntime",
+    "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-0",
+    "signatureState": "Unknown",
+    "sizeBytes": 8067000161,
+    "state": "Ready",
+    "supportedArchitectures": [
+      "arm64"
+    ],
+    "version": "27.0"
+  },
+  "A0000004-0000-4000-8000-000000000000": {
+    "build": "24A94425",
+    "deletable": true,
+    "identifier": "A0000004-0000-4000-8000-000000000000",
+    "kind": "Patchable Cryptex Disk Image",
+    "lastUsedAt": "2026-11-21T17:17:34Z",
+    "mountPath": "/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.94425.0.XXXXXX",
+    "parentMountPath": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/0000000000000000000000000000000000000004.asset/AssetData",
+    "path": "/System/Library/AssetsV2/com_apple_MobileAsset_iOSSimulatorRuntime/0000000000000000000000000000000000000004.asset/AssetData",
+    "platformIdentifier": "com.apple.platform.iphonesimulator",
+    "runtimeBundlePath": "/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.1.94425.0.XXXXXX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.1.simruntime",
+    "runtimeIdentifier": "com.apple.CoreSimulator.SimRuntime.iOS-27-1",
+    "signatureState": "Unknown",
+    "sizeBytes": 7874743137,
+    "state": "Ready",
+    "supportedArchitectures": [
+      "arm64"
+    ],
+    "version": "27.1"
+  }
+}

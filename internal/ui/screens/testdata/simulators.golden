@@ -1,0 +1,29 @@
+space  Recipes › ◆ Simulators                                                        4 runtimes · 10 devices · 57.6 GB
+
+    RUNTIME                     BUILD           IMAGE    DEVICES      DATA  LAST USED   NOTE
+[ ] iOS 27.1                    24A94425       7.9 GB          1    4.1 GB    10 days
+[ ] iOS 27.0                    24A434         8.1 GB          3    5.4 GB      today
+[ ] iOS 26.5                    23F77          8.5 GB          3    7.9 GB     3 days
+[ ] iOS 26.4.1                  23E254a        8.5 GB          3    7.4 GB      today
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+A runtime is the system image of one version. It goes with all its devices; Xcode can download it again.
+A device is one simulator with the apps and data in it. → lists them, to remove some and keep the runtime.
+
+␣ runtime + devices  → its devices  n none  esc back                                       nothing is marked  ▏⏎▕ plan

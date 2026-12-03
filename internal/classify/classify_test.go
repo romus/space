@@ -208,3 +208,27 @@ func TestARecipeInsideLibraryDoesNotOwnLibrary(t *testing.T) {
 		t.Errorf("~/.local leads only to Podman, got %+v", got)
 	}
 }
+
+// The simulators recipe owns the device set, two folders below
+// ~/Library/Developer. The folder that leads only to it is the recipe's
+// too; the cache next to it and ~/Library/Developer are not.
+func TestTheSimulatorsRecipeOwnsItsDevices(t *testing.T) {
+	const sims = "/Users/me/Library/Developer/CoreSimulator"
+	c := New("/Users/me", []recipe.Recipe{
+		fakeRecipe{"simulators", "Simulators", "xcode simulators", sims + "/Devices"},
+	})
+	for _, p := range []string{sims, sims + "/Devices", sims + "/Devices/D0000001/data/Containers"} {
+		if got := c.Path(p); got.Kind != recipe.Special || got.RecipeID != "simulators" {
+			t.Errorf("%s belongs to the Simulators recipe, got %+v", p, got)
+		}
+	}
+	if got := c.Path(sims + "/Caches"); got.Kind != recipe.Cache || got.RecipeID != "" {
+		t.Errorf("the simulators' cache stays a cache, got %+v", got)
+	}
+	if got := c.Path("/Users/me/Library/Developer"); got.Kind != recipe.Plain || !got.Protected || got.RecipeID != "" {
+		t.Errorf("~/Library/Developer must stay a protected folder, got %+v", got)
+	}
+	if got := c.Path("/Users/me/Library/Developer/Xcode/DerivedData"); got.Kind != recipe.Cache {
+		t.Errorf("DerivedData stays a cache, got %+v", got)
+	}
+}

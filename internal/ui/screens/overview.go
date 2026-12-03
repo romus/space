@@ -21,6 +21,7 @@ import (
 	"github.com/romus/space/internal/recipes/docker"
 	"github.com/romus/space/internal/recipes/git"
 	"github.com/romus/space/internal/recipes/podman"
+	"github.com/romus/space/internal/recipes/simulators"
 	"github.com/romus/space/internal/recipes/trash"
 	"github.com/romus/space/internal/scan"
 	"github.com/romus/space/pkg/recipe"
@@ -792,6 +793,8 @@ func (o *Overview) openRecipe(id string) tea.Cmd {
 		return push(NewDocker(o.c, rs))
 	case git.ID:
 		return push(NewGit(o.c, rs))
+	case simulators.ID:
+		return push(NewSimulators(o.c, rs))
 	case agents.ClaudeID, agents.CodexID:
 		var list []*RecipeState
 		for _, s := range o.recipes {

@@ -160,5 +160,23 @@ if command -v git >/dev/null 2>&1; then
   fi
 fi
 
+# Simulators: two devices in a device set of the fixture's own, so that the
+# Simulators recipe has something to remove that is not a real simulator.
+# simctl is asked only when Xcode is there, and a Mac without a runtime gets
+# no devices. Runtimes are never part of a fixture: they belong to the whole
+# Mac, and under SPACE_HOME space only asks what it would delete.
+simset="$home/Library/Developer/CoreSimulator/Devices"
+if [ ! -d "$simset" ] && dev="$(xcode-select -p 2>/dev/null)" && [ -x "$dev/usr/bin/simctl" ]; then
+  runtimes="$(xcrun simctl list runtimes -j 2>/dev/null || true)"
+  runtime="$(echo "$runtimes" | plutil -extract runtimes.0.identifier raw - 2>/dev/null || true)"
+  model="$(echo "$runtimes" | plutil -extract runtimes.0.supportedDeviceTypes.0.identifier raw - 2>/dev/null || true)"
+  if [ -n "$runtime" ] && [ -n "$model" ]; then
+    mkdir -p "$simset"
+    for name in "Fixture phone" "Fixture phone, old"; do
+      xcrun simctl --set "$simset" create "$name" "$model" "$runtime" >/dev/null 2>&1 || true
+    done
+  fi
+fi
+
 echo "fixture ready: $home"
 echo "try:  SPACE_HOME=$home space"

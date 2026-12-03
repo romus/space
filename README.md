@@ -64,6 +64,7 @@ A recipe handles what you cannot simply delete.
 | --- | --- | --- |
 | Docker | `~/Library/Containers/com.docker.docker` | removes the images, containers, volumes and build cache you pick from Docker Desktop on this Mac, which then gives the freed space of its disk file back to macOS. Only shown when Docker Desktop is installed; every command names its own context, so a remote engine is never touched |
 | Podman | `~/.local/share/containers` | removes the images, containers and volumes you pick, runs `fstrim` inside the machine so macOS learns which blocks are free, then stops the machine and starts it again |
+| Simulators | `~/Library/Developer/CoreSimulator/Devices` | removes the simulator runtimes and devices you pick, through `xcrun simctl`. A runtime is the system image of one iOS version, about 8 GB, kept outside your home folder; it goes together with its devices and Xcode can download it again. A device holds the apps and data of one simulator and can go on its own. Nothing is picked for you, and a runtime with a running simulator stays. Only shown when Xcode is installed |
 | Claude Code | `~/.claude` | moves sessions you have not used for a while to the Trash, with their sub-agent logs and file checkpoints |
 | Codex | `~/.codex` | moves old session rollouts to the Trash and deletes old logs |
 | Git | the repositories under the folder you opened | deletes the branches that are merged, gone on origin or pushed, then forgets them in the reflog and compacts `.git`, the same steps in every repository, four repositories at a time. Branches that are not merged go to the Trash as a bundle first |
@@ -78,6 +79,11 @@ touched, and neither is a session that is open right now.
 > The Docker recipe reads a real Docker Desktop (4.100 with Docker 29.9), but
 > its removal steps have not been run against one yet, and how soon the disk
 > file shrinks after a removal has not been measured.
+>
+> The Simulators recipe reads a real Xcode (27.2) and removes devices of a
+> device set of its own with the real `simctl`. A runtime has not been
+> deleted through it yet, so whether that asks for a password and how soon
+> macOS gives the space back has not been measured.
 
 ## Usage
 
@@ -165,7 +171,8 @@ one runs; `make uninstall` removes the first.
 
 `SPACE_HOME=<dir>` makes space treat a folder as the home directory: it opens
 it instead of the current folder, looks for `.claude` and `.codex` inside it,
-and uses its own `.Trash`.
+and uses its own `.Trash`. The Simulators recipe then works on a device set
+inside that folder and only asks `simctl` what it would delete of a runtime.
 `hack/mkfixture.sh <dir>` fills such a folder with test data.
 
 ## Layout
@@ -176,7 +183,7 @@ pkg/recipe          the recipe contract
 internal/scan       parallel disk scanner
 internal/classify   which path is removed how
 internal/engine     runs plans: the only code that changes the disk
-internal/recipes    trash, docker, podman, git, agents (Claude Code, Codex)
+internal/recipes    trash, docker, podman, simulators, git, agents (Claude Code, Codex)
 internal/ui         theme, drawing kit, screens
 internal/cli        commands
 ```

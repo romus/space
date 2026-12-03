@@ -25,6 +25,7 @@ import (
 	_ "github.com/romus/space/internal/recipes/docker" // registers the recipe
 	"github.com/romus/space/internal/recipes/git"
 	_ "github.com/romus/space/internal/recipes/podman" // registers the recipe
+	"github.com/romus/space/internal/recipes/simulators"
 	"github.com/romus/space/internal/ui"
 	"github.com/romus/space/internal/ui/screens"
 	"github.com/romus/space/internal/ui/theme"
@@ -264,6 +265,12 @@ func (a *app) planFor(ctx context.Context, r recipe.Recipe, o planOpts) (recipe.
 		}
 		sel = git.Select(items, rule, nil)
 	}
+	if r.ID() == simulators.ID && len(sel) == 0 {
+		// Nothing is picked for the user, and the command line has no way
+		// to pick: runtimes and devices are chosen on the screen.
+		return recipe.Plan{}, items, errors.New("nothing is selected by default for Simulators: " +
+			"run space and press r on Simulators to pick runtimes and devices")
+	}
 	plan, err := r.Plan(sel, opt)
 	if err != nil {
 		return recipe.Plan{}, items, err
@@ -349,8 +356,8 @@ func (a *app) listRecipes(ctx context.Context, out io.Writer) error {
 		if err != nil {
 			found = "error: " + err.Error()
 		}
-		fmt.Fprintf(out, "%-8s %-12s %s\n", r.ID(), info.Name, humanize.Tilde(info.Path, a.paths.Home))
-		fmt.Fprintf(out, "%-8s %s\n", "", found)
+		fmt.Fprintf(out, "%-10s %-12s %s\n", r.ID(), info.Name, humanize.Tilde(info.Path, a.paths.Home))
+		fmt.Fprintf(out, "%-10s %s\n", "", found)
 	}
 	fmt.Fprintln(out, "\nSee a plan with: space recipe <id> --dry-run")
 	return nil

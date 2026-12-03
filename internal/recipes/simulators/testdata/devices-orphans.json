@@ -1,0 +1,107 @@
+{
+  "devices": {
+    "com.apple.CoreSimulator.SimRuntime.iOS-27-0": [
+      {
+        "dataPath": "/Users/me/Library/Developer/CoreSimulator/Devices/D0000001-0000-4000-8000-000000000000/data",
+        "dataPathSize": 2790699008,
+        "logPath": "/Users/me/Library/Logs/CoreSimulator/D0000001-0000-4000-8000-000000000000",
+        "udid": "D0000001-0000-4000-8000-000000000000",
+        "lastUsedAt": "2026-12-02T10:29:41Z",
+        "isAvailable": true,
+        "logPathSize": 454656,
+        "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro",
+        "state": "Shutdown",
+        "name": "iPhone 18 Pro"
+      },
+      {
+        "dataPath": "/Users/me/Library/Developer/CoreSimulator/Devices/D0000002-0000-4000-8000-000000000000/data",
+        "dataPathSize": 1313185792,
+        "logPath": "/Users/me/Library/Logs/CoreSimulator/D0000002-0000-4000-8000-000000000000",
+        "udid": "D0000002-0000-4000-8000-000000000000",
+        "lastUsedAt": "2026-11-06T06:19:10Z",
+        "isAvailable": true,
+        "logPathSize": 204800,
+        "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+        "state": "Shutdown",
+        "name": "iPhone 17e"
+      },
+      {
+        "dataPath": "/Users/me/Library/Developer/CoreSimulator/Devices/D0000003-0000-4000-8000-000000000000/data",
+        "dataPathSize": 1285722112,
+        "logPath": "/Users/me/Library/Logs/CoreSimulator/D0000003-0000-4000-8000-000000000000",
+        "udid": "D0000003-0000-4000-8000-000000000000",
+        "lastUsedAt": "2026-11-06T06:23:52Z",
+        "isAvailable": true,
+        "logPathSize": 311296,
+        "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max",
+        "state": "Shutdown",
+        "name": "iPhone 18 Pro Max"
+      }
+    ],
+    "com.apple.CoreSimulator.SimRuntime.iOS-26-4": [
+      {
+        "dataPath": "/Users/me/Library/Developer/CoreSimulator/Devices/D0000004-0000-4000-8000-000000000000/data",
+        "dataPathSize": 3891367936,
+        "logPath": "/Users/me/Library/Logs/CoreSimulator/D0000004-0000-4000-8000-000000000000",
+        "udid": "D0000004-0000-4000-8000-000000000000",
+        "lastUsedAt": "2026-11-04T15:52:06Z",
+        "isAvailable": true,
+        "logPathSize": 618496,
+        "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+        "state": "Shutdown",
+        "name": "iPhone 17 Pro"
+      },
+      {
+        "dataPath": "/Users/me/Library/Developer/CoreSimulator/Devices/D0000005-0000-4000-8000-000000000000/data",
+        "dataPathSize": 3481079808,
+        "logPath": "/Users/me/Library/Logs/CoreSimulator/D0000005-0000-4000-8000-000000000000",
+        "udid": "D0000005-0000-4000-8000-000000000000",
+        "lastUsedAt": "2026-12-02T10:29:50Z",
+        "isAvailable": true,
+        "logPathSize": 602112,
+        "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max",
+        "state": "Shutdown",
+        "name": "iPhone 17 Pro Max"
+      },
+      {
+        "dataPath": "/Users/me/Library/Developer/CoreSimulator/Devices/D0000006-0000-4000-8000-000000000000/data",
+        "dataPathSize": 18337792,
+        "logPath": "/Users/me/Library/Logs/CoreSimulator/D0000006-0000-4000-8000-000000000000",
+        "udid": "D0000006-0000-4000-8000-000000000000",
+        "isAvailable": true,
+        "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17e",
+        "state": "Shutdown",
+        "name": "iPhone 17e"
+      }
+    ],
+    "com.apple.CoreSimulator.SimRuntime.iOS-27-1": [],
+    "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+      {
+        "dataPath": "/Users/me/Library/Developer/CoreSimulator/Devices/D0000007-0000-4000-8000-000000000000/data",
+        "dataPathSize": 3693662208,
+        "logPath": "/Users/me/Library/Logs/CoreSimulator/D0000007-0000-4000-8000-000000000000",
+        "udid": "D0000007-0000-4000-8000-000000000000",
+        "lastUsedAt": "2026-11-28T21:38:27Z",
+        "isAvailable": false,
+        "logPathSize": 663552,
+        "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+        "state": "Shutdown",
+        "name": "iPhone 17 Pro",
+        "availabilityError": "runtime profile not found using \"System\" match policy"
+      },
+      {
+        "dataPath": "/Users/me/Library/Developer/CoreSimulator/Devices/D0000008-0000-4000-8000-000000000000/data",
+        "dataPathSize": 2529828864,
+        "logPath": "/Users/me/Library/Logs/CoreSimulator/D0000008-0000-4000-8000-000000000000",
+        "udid": "D0000008-0000-4000-8000-000000000000",
+        "lastUsedAt": "2026-10-24T07:32:09Z",
+        "isAvailable": false,
+        "logPathSize": 450560,
+        "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-17",
+        "state": "Shutdown",
+        "name": "iPhone 17",
+        "availabilityError": "runtime profile not found using \"System\" match policy"
+      }
+    ]
+  }
+}

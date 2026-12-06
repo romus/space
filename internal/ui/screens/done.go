@@ -14,6 +14,7 @@ import (
 	"github.com/romus/space/internal/recipes/trash"
 	"github.com/romus/space/internal/scan"
 	"github.com/romus/space/internal/ui/kit"
+	"github.com/romus/space/internal/ui/status"
 	"github.com/romus/space/pkg/recipe"
 )
 
@@ -69,6 +70,62 @@ func (d *Done) Update(msg tea.Msg) (Screen, tea.Cmd) {
 	return d, nil
 }
 
+// How a run ended: the glyph on the screen and the status the terminal is
+// told both come from it.
+const (
+	endedWell = iota
+	endedStopped
+	endedPartly // some groups failed, others finished
+	endedBadly
+)
+
+// headline is how the run ended and the one line that says so.
+func (d *Done) headline() (ended int, title string) {
+	res := d.res
+	switch {
+	case res.Failed >= 0:
+		return endedBadly, fmt.Sprintf("Step %d failed: %s", res.Failed+1, res.Plan.Steps[res.Failed].Title)
+	case res.Stopped:
+		if len(res.Groups) > 0 {
+			return endedStopped, groupStopped(res)
+		}
+		return endedStopped, fmt.Sprintf("Stopped after step %d of %d", res.Done(), len(res.Plan.Steps))
+	}
+	ended, title = endedWell, "Done"
+	if reclaimed := res.Reclaimed(); float64(reclaimed) > noise {
+		title = "Reclaimed " + humanize.Bytes(reclaimed)
+	} else if res.Trashed > 0 {
+		title = "Moved " + humanize.Bytes(res.Trashed) + " to the Trash"
+	}
+	removed := false
+	for _, s := range res.Steps {
+		removed = removed || s.Bytes > 0
+	}
+	if len(res.Failures()) > 0 && !removed {
+		ended, title = endedBadly, "Nothing was removed"
+	}
+	if len(res.FailedGroups()) > 0 {
+		ended = endedPartly
+		if res.FinishedGroups() == 0 {
+			ended, title = endedBadly, "No "+res.Plan.Noun()+" was finished"
+		}
+	}
+	return ended, title
+}
+
+// Status tells the terminal how the run ended. A run the user stopped has
+// nothing to announce: they are looking at it.
+func (d *Done) Status() status.Report {
+	switch ended, title := d.headline(); ended {
+	case endedStopped:
+		return status.Report{}
+	case endedWell:
+		return status.Report{State: status.Done, Msg: title}
+	default:
+		return status.Report{State: status.Error, Msg: title}
+	}
+}
+
 func (d *Done) Lines() []string {
 	c, t := d.c, d.c.Theme
 	w := c.W
@@ -76,18 +133,24 @@ func (d *Done) Lines() []string {
 	muted := t.S(t.Muted)
 	reclaimed := res.Reclaimed()
 
+	ended, title := d.headline()
 	glyph, gc := "✓", t.Safe
-	title := "Done"
+	switch ended {
+	case endedStopped:
+		glyph, gc = "■", t.Muted
+	case endedPartly:
+		// Part of the work is done; the block below says what is not.
+		glyph, gc = "!", t.Danger
+	case endedBadly:
+		glyph, gc = "✗", t.Danger
+	}
 	sub := fmt.Sprintf("%s · %s", humanize.Plural(res.Done(), "step"), humanize.Duration(res.Elapsed))
 	if len(res.Groups) > 0 {
 		sub = groupSub(res)
 	}
 	var notes []kit.Span
 	note := func(s string) { notes = append(notes, kit.Sp(muted, s)) }
-	switch {
-	case res.Failed >= 0:
-		glyph, gc = "✗", t.Danger
-		title = fmt.Sprintf("Step %d failed: %s", res.Failed+1, res.Plan.Steps[res.Failed].Title)
+	if res.Failed >= 0 {
 		note(res.Err.Error())
 		// What the command itself said, so the reason is on the screen
 		// and not only in the log.
@@ -101,33 +164,8 @@ func (d *Done) Lines() []string {
 		if n := res.Done(); n > 0 {
 			note(fmt.Sprintf("The %s before it ran and stay done.", humanize.Plural(n, "step")))
 		}
-	case res.Stopped:
-		glyph, gc = "■", t.Muted
-		title = fmt.Sprintf("Stopped after step %d of %d", res.Done(), len(res.Plan.Steps))
-		if len(res.Groups) > 0 {
-			title = groupStopped(res)
-		}
-	case float64(reclaimed) > noise:
-		title = "Reclaimed " + humanize.Bytes(reclaimed)
-	case res.Trashed > 0:
-		title = "Moved " + humanize.Bytes(res.Trashed) + " to the Trash"
 	}
 	failures := res.Failures()
-	removed := false
-	for _, s := range res.Steps {
-		removed = removed || s.Bytes > 0
-	}
-	if len(failures) > 0 && !removed && res.Failed < 0 && !res.Stopped {
-		glyph, gc = "✗", t.Danger
-		title = "Nothing was removed"
-	}
-	if len(res.FailedGroups()) > 0 && res.Failed < 0 && !res.Stopped {
-		// Part of the work is done; the block below says what is not.
-		glyph, gc = "!", t.Danger
-		if res.FinishedGroups() == 0 {
-			glyph, title = "✗", "No "+res.Plan.Noun()+" was finished"
-		}
-	}
 	if res.Trashed > 0 {
 		note("Space comes back when the Trash is emptied — press e.")
 		if d.spec.Plan.TrashNote != "" {

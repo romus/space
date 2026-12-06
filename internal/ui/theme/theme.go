@@ -68,6 +68,8 @@ type Theme struct {
 	Recipe     color.Color // ◆ and everything a recipe owns
 	Safe       color.Color // ●, ✓, SAFE and REVERSIBLE
 	Danger     color.Color // IRREVERSIBLE
+	MarkMid    color.Color // second bar of the ▇▅▂ mark; the first is Strong
+	MarkLow    color.Color // third bar of the mark
 }
 
 func hex(s string) color.Color { return lipgloss.Color(s) }
@@ -100,6 +102,8 @@ func DarkTheme() *Theme {
 		Recipe:     hex("#C29BFF"),
 		Safe:       hex("#7FC8A9"),
 		Danger:     hex("#FF7A6E"),
+		MarkMid:    hex("#8B8B93"),
+		MarkLow:    hex("#4A4A52"),
 	}
 }
 
@@ -125,6 +129,8 @@ func LightTheme() *Theme {
 		Recipe:     hex("#8944AB"),
 		Safe:       hex("#1E8449"),
 		Danger:     hex("#C4352A"),
+		MarkMid:    hex("#8E8E96"),
+		MarkLow:    hex("#C4C4CA"),
 	}
 }
 

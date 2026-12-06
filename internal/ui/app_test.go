@@ -3,6 +3,7 @@
 package ui
 
 import (
+	"encoding/base64"
 	"fmt"
 	"image/color"
 	"os"
@@ -322,6 +323,50 @@ func TestMarkPlanRunMovesToTrash(t *testing.T) {
 	h.key("enter") // back to overview, rescan
 	h.settle()
 	h.want("Folders", "by size on disk")
+}
+
+// statuses is every status report written to the terminal, without the
+// escape sequence around it.
+func (h *harness) statuses() []string {
+	var out []string
+	for _, seq := range h.raw {
+		if body, ok := strings.CutPrefix(seq, "\x1b]7501;"); ok {
+			out = append(out, strings.TrimSuffix(body, "\x07"))
+		}
+	}
+	return out
+}
+
+// A terminal that shows what its programs are doing follows a run from the
+// first step to the result, and forgets it once the user has seen it.
+func TestTheTerminalIsToldHowARunGoes(t *testing.T) {
+	h := newHarness(t, theme.Dark)
+	h.cursorTo("Movies")
+	h.key("right", "space", "enter")
+	h.want("Here’s what will happen")
+	if got := h.statuses(); len(got) != 0 {
+		t.Fatalf("looking around and planning is nothing to report, wrote %q", got)
+	}
+
+	h.key("enter") // run
+	h.want("Moved", "to the Trash")
+	step := base64.StdEncoding.EncodeToString([]byte("Move 1 item to the Trash"))
+	got := h.statuses()
+	if len(got) < 2 || got[0] != "state=working:app=space:progress=0:msg="+step {
+		t.Fatalf("a run starts as working at 0%%, wrote %q", got)
+	}
+	last := got[len(got)-1]
+	enc, _ := strings.CutPrefix(last, "state=done:app=space:msg=")
+	msg, err := base64.StdEncoding.DecodeString(enc)
+	if err != nil || !strings.HasPrefix(string(msg), "Moved ") || !strings.HasSuffix(string(msg), " to the Trash") {
+		t.Fatalf("the run ends as done with what it achieved, wrote %q (message %q)", last, msg)
+	}
+
+	h.key("enter") // back to overview
+	h.settle()
+	if got := h.statuses(); got[len(got)-1] != "state=clear" {
+		t.Fatalf("back on the overview the status is cleared, wrote %q", got)
+	}
 }
 
 // Coming back from a removal the folder that was open is open again, not

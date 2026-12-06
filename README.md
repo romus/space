@@ -1,9 +1,14 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/icon/space-light.svg">
+  <img src="assets/icon/space.svg" width="88" align="right" alt="space icon">
+</picture>
+
 # space
 
 See what takes up your Mac's disk, and clean it safely, from the terminal.
 
 ```
-space  ~/                                     Macintosh HD  ████████████████████░░░░  82 GB free of 494
+▇▅▂ space  ~/                                 Macintosh HD  ████████████████████░░░░  82 GB free of 494
 
  Folders  Files  Recipes 3                                   1.2M files · 6.1 s · by size on disk ↓
 ─━━━━━━━─────────────────────────────────────────────────────────────────────────────────────────────
@@ -135,6 +140,15 @@ theme = "system"
 
 `NO_COLOR` is respected: the marks `· ● ◆ ○` carry the same meaning as colour.
 
+## In the terminal's tab
+
+While a plan runs, space tells the terminal how far it is, when `sudo` waits
+for a password, and how the run ended, with the
+[Program Status Protocol](https://www.superlogical.com/rex/docs/build/program-status)
+(OSC 7501). A terminal that knows it, such as Rex, shows this on the tab, so
+you can leave a long cleanup and see when it needs you. Other terminals ignore
+it.
+
 ## Files space writes
 
 | Path | What |
@@ -163,6 +177,7 @@ make test
 make lint
 make run       # try it on a throwaway home in /tmp/space-home
 make dist      # dist/space-<version>-macos-universal.tar.gz, what Homebrew installs
+make icons     # assets/icon/*.png from the SVG masters, after they change
 ```
 
 `make install` and Homebrew put the binary in different places
@@ -184,8 +199,9 @@ internal/scan       parallel disk scanner
 internal/classify   which path is removed how
 internal/engine     runs plans: the only code that changes the disk
 internal/recipes    trash, docker, podman, simulators, git, agents (Claude Code, Codex)
-internal/ui         theme, drawing kit, screens
+internal/ui         theme, drawing kit, screens, status for the terminal
 internal/cli        commands
+assets/icon         the icon: SVG masters and the PNG sizes made from them
 ```
 
 ## License

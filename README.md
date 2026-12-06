@@ -1,8 +1,3 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/icon/space-light.svg">
-  <img src="assets/icon/space.svg" width="88" align="right" alt="space icon">
-</picture>
-
 # space
 
 See what takes up your Mac's disk, and clean it safely, from the terminal.

@@ -15,6 +15,7 @@ make fmt      # gofmt -w .
 make run      # build, create a throwaway home in /tmp/space-home, run space on it
 make dist     # universal binary + dist/space-<version>-macos-universal.tar.gz + SHA256
 make formula  # render dist/space.rb for that archive (FORMULA_URL=file://… for a local tap)
+make icons    # render assets/icon/*.png from the SVG masters (sips; the PNG files are committed)
 ```
 
 - One test: `go test ./internal/engine -run 'TestName' -v`
@@ -51,6 +52,8 @@ Implement `recipe.Recipe`, register it in `init()`, and keep the `recipe.Env` gi
 - A screen's `Lines()` must return exactly `Ctx.H` lines, each exactly `Ctx.W` columns wide. The `text` helper in the screen tests fails on any other shape, so build lines with `internal/ui/kit` (`Row`, `Fit`, `Cell`, `Frame`) rather than by hand.
 - A screen that waits for background work implements `Starter`; the app calls `Start` only after the screen is on the stack. The run screen depends on this: reading engine events earlier races with the screen switch and the run looks stuck.
 - Colours come only from `theme.Theme` fields through `t.Base()`, `t.S()`, `t.Sel()`, `t.Soft()`, never hex values in screens. These helpers also carry the window background and the `NO_COLOR` path (reverse video for the selection; the glyphs `· ● ◆ ○` carry the meaning).
+- The icon is three bars by size. `assets/icon/space.svg` and `space-light.svg` are the masters; `scripts/render_icons.sh` draws the sizes of 128 and below again for each size (whole pixels, a lighter and wider third bar). The header of every screen shows the same mark in block characters (`▇▅▂`, `header` in `ctx.go`, colours `Strong`, `MarkMid`, `MarkLow`).
+- What space is doing goes to the terminal as an OSC 7501 report (`internal/ui/status`): a screen that implements `Reporter` says what is true now (`Run`: working with progress, or blocked on a password; `Done`: done or error), and only `App.Update` writes, once per change. A screen without `Reporter` clears the status; until the first report nothing is written, and `ui.Run` clears on exit. The report is formatted when it is written (`statusNow`, like `bgProbe`), because a batch keeps no order.
 - Theme `system` means the terminal's own background, asked over OSC 11. space paints the background itself, so the probe in `app.go` resets it, asks, and paints again in one write. The fallback is the macOS appearance, then dark. Precedence of the setting: `--theme`, `SPACE_THEME`, `config.toml`, `state.json`.
 - A plan with groups is drawn folded: `plan_fold.go` and `plan_groups.go` (each kind of step once, `→` opens one group), `run_groups*.go` (one row per group), `done_groups.go`. A plan without groups is drawn exactly as before; `plan.golden` guards that.
 - Screen order for any removal: Overview or a recipe screen → `Plan` → `Run` → `Done`, all carrying one `PlanSpec` (`Rebuild` re-plans after a toggle, `Measure` reads the recipe's own number). Editing a command on the plan screen drops `Rebuild`: the plan is no longer the recipe's.

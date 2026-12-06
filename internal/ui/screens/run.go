@@ -14,6 +14,7 @@ import (
 	"github.com/romus/space/internal/engine"
 	"github.com/romus/space/internal/humanize"
 	"github.com/romus/space/internal/ui/kit"
+	"github.com/romus/space/internal/ui/status"
 )
 
 func secs(n int) time.Duration { return time.Duration(n) * time.Second }
@@ -26,6 +27,9 @@ const (
 )
 
 type runEventMsg struct{ ev any }
+
+// terminalBackMsg arrives when a step that held the terminal has ended.
+type terminalBackMsg struct{}
 
 // Run shows a plan being executed, step by step.
 type Run struct {
@@ -44,6 +48,7 @@ type Run struct {
 	metricBefore int64
 	metricNow    int64
 	stopping     bool
+	asking       bool // a step holds the terminal: sudo wants a password
 	cancel       context.CancelFunc
 	ticks        int
 
@@ -145,14 +150,17 @@ func (r *Run) Update(msg tea.Msg) (Screen, tea.Cmd) {
 				r.status[ev.Index] = stepFailed
 			}
 		case engine.NeedTerminal:
+			r.asking = true
 			return r, tea.Batch(tea.ExecProcess(ev.Cmd, func(err error) tea.Msg {
 				ev.Done <- err
-				return nil
+				return terminalBackMsg{}
 			}), r.wait())
 		case engine.Result:
 			return r, replace(NewDone(r.c, r.spec, ev))
 		}
 		return r, r.wait()
+	case terminalBackMsg:
+		r.asking = false
 	case tea.KeyPressMsg:
 		k := keyOf(msg)
 		if k == "l" {
@@ -163,6 +171,31 @@ func (r *Run) Update(msg tea.Msg) (Screen, tea.Cmd) {
 		}
 	}
 	return r, nil
+}
+
+// finished counts the steps that have ended, well or not.
+func (r *Run) finished() int {
+	n := 0
+	for _, s := range r.status {
+		if s == stepDone || s == stepFailed {
+			n++
+		}
+	}
+	return n
+}
+
+// Status tells the terminal how far the run is, and when it waits for a
+// password that only the user can type.
+func (r *Run) Status() status.Report {
+	steps := r.spec.Plan.Steps
+	if len(steps) == 0 {
+		return status.Report{State: status.Working}
+	}
+	msg := steps[min(r.cur, len(steps)-1)].Title
+	if r.asking {
+		return status.Report{State: status.Blocked, Auth: true, Msg: msg}
+	}
+	return status.Report{State: status.Working, Progress: true, Percent: r.finished() * 100 / len(steps), Msg: msg}
 }
 
 func (r *Run) Lines() []string {
@@ -181,12 +214,7 @@ func (r *Run) Lines() []string {
 
 	// Progress: finished steps, plus half a cell for the one in flight.
 	const cols = 26
-	done := 0
-	for _, s := range r.status {
-		if s == stepDone || s == stepFailed {
-			done++
-		}
-	}
+	done := r.finished()
 	filled := 0
 	if len(steps) > 0 {
 		filled = done * cols / len(steps)

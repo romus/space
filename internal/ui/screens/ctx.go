@@ -18,6 +18,7 @@ import (
 	"github.com/romus/space/internal/humanize"
 	"github.com/romus/space/internal/scan"
 	"github.com/romus/space/internal/ui/kit"
+	"github.com/romus/space/internal/ui/status"
 	"github.com/romus/space/internal/ui/theme"
 	"github.com/romus/space/pkg/recipe"
 )
@@ -78,6 +79,13 @@ type Interrupter interface {
 	Interrupt() (Screen, tea.Cmd)
 }
 
+// Reporter is implemented by screens whose work is worth knowing about while
+// space is out of sight. The app asks after every update and tells the
+// terminal when the answer changes; a screen without it has nothing to tell.
+type Reporter interface {
+	Status() status.Report
+}
+
 // Navigation messages, handled by the app.
 type (
 	// PushMsg opens a screen on top of the current one.
@@ -132,10 +140,15 @@ func (t *toast) get() string {
 	return t.text
 }
 
-// header draws the top line: the name, a breadcrumb, and a right side.
+// header draws the top line: the mark, the name, a breadcrumb, and a right
+// side. The mark is the icon set in block characters: three bars by size.
 func header(c *Ctx, crumbs []kit.Span, right []kit.Span) string {
 	t := c.Theme
-	left := []kit.Span{kit.Sp(t.S(t.Strong).Bold(true), "space")}
+	left := []kit.Span{
+		kit.Sp(t.S(t.Strong), "▇"), kit.Sp(t.S(t.MarkMid), "▅"), kit.Sp(t.S(t.MarkLow), "▂"),
+		kit.Sp(t.Base(), " "),
+		kit.Sp(t.S(t.Strong).Bold(true), "space"),
+	}
 	if len(crumbs) > 0 {
 		left = append(left, kit.Sp(t.Base(), "  "))
 		left = append(left, crumbs...)

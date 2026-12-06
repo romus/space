@@ -4,7 +4,9 @@
 package ui
 
 import (
+	"fmt"
 	"image/color"
+	"os"
 	"strings"
 	"time"
 
@@ -16,6 +18,7 @@ import (
 	"github.com/romus/space/internal/engine"
 	"github.com/romus/space/internal/ui/kit"
 	"github.com/romus/space/internal/ui/screens"
+	"github.com/romus/space/internal/ui/status"
 	"github.com/romus/space/internal/ui/theme"
 	"github.com/romus/space/pkg/recipe"
 )
@@ -52,6 +55,9 @@ type App struct {
 	w, h     int
 	termDark bool
 	noColor  bool
+
+	told     status.Report // what the terminal was last told space is doing
+	everTold bool
 }
 
 // New builds the app.
@@ -73,7 +79,13 @@ func New(opt Options) *App {
 
 // Run starts the interface and blocks until the user quits.
 func Run(opt Options) error {
-	_, err := tea.NewProgram(New(opt)).Run()
+	a := New(opt)
+	_, err := tea.NewProgram(a).Run()
+	if a.everTold {
+		// A terminal keeps "done" and "failed" after the program is gone.
+		// Whoever quits space has seen how the run ended.
+		fmt.Fprint(os.Stdout, status.Report{})
+	}
 	return err
 }
 
@@ -115,6 +127,32 @@ func (a *App) probeBackground() tea.Cmd { return tea.Raw(bgProbe{a}) }
 
 func (a *App) top() screens.Screen { return a.stack[len(a.stack)-1] }
 
+// status is what the screen on top has to tell the terminal, if anything.
+func (a *App) status() status.Report {
+	if r, ok := a.top().(screens.Reporter); ok {
+		return r.Status()
+	}
+	return status.Report{}
+}
+
+// statusNow is the status at the moment it is written, like bgProbe: writes
+// that were asked for in one order may go out in another, and a late
+// "working" must not land on top of "done".
+type statusNow struct{ a *App }
+
+func (s statusNow) String() string { return s.a.told.String() }
+
+// tellStatus writes the status when it has changed. Until a screen has
+// something to tell, nothing is written at all.
+func (a *App) tellStatus() tea.Cmd {
+	now := a.status()
+	if now == a.told {
+		return nil
+	}
+	a.told, a.everTold = now, true
+	return tea.Raw(statusNow{a})
+}
+
 func (a *App) Init() tea.Cmd {
 	return tea.Batch(tick(), a.init)
 }
@@ -151,6 +189,14 @@ func (a *App) broadcast(msg tea.Msg) tea.Cmd {
 }
 
 func (a *App) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	m, cmd := a.update(msg)
+	if tell := a.tellStatus(); tell != nil {
+		cmd = tea.Batch(tell, cmd)
+	}
+	return m, cmd
+}
+
+func (a *App) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		a.w, a.h = msg.Width, msg.Height

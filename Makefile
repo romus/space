@@ -19,7 +19,7 @@ ARCHIVE := space-$(VERSION)-macos-universal.tar.gz
 CONFIG_DIR = $${XDG_CONFIG_HOME:-$$HOME/.config}/space
 STATE_DIR  = $${XDG_STATE_HOME:-$$HOME/.local/state}/space
 
-.PHONY: build install uninstall uninstall-all dist formula test race lint fmt fixture run clean
+.PHONY: build install uninstall uninstall-all dist formula icons test race lint fmt fixture run clean
 
 install: build ## install space into $(PREFIX)/bin
 	install -d "$(BINDIR)"
@@ -66,6 +66,9 @@ formula: ## render the Homebrew formula for the archive in dist/
 		--sha256 "$$(shasum -a 256 $(DIST)/$(ARCHIVE) | awk '{print $$1}')" \
 		$(if $(FORMULA_URL),--url "$(FORMULA_URL)") \
 		--output $(DIST)/space.rb
+
+icons: ## render the PNG icons in assets/icon from the SVG masters
+	scripts/render_icons.sh
 
 test: ## run every test
 	go test ./...

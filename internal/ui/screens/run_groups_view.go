@@ -51,12 +51,7 @@ func (r *Run) groupProgress() string {
 	c, t := r.c, r.c.Theme
 	g := r.groups
 	const cols = 26
-	done := 0
-	for _, s := range r.status {
-		if s == stepDone || s == stepFailed {
-			done++
-		}
-	}
+	done := r.finished()
 	filled := 0
 	if n := len(r.status); n > 0 {
 		filled = done * cols / n

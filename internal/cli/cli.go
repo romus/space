@@ -182,7 +182,7 @@ func Execute(build Build) int {
 	root.Flags().StringVarP(&pathFlag, "path", "p", "", "folder to open (default: the current folder)")
 	root.Flags().BoolVar(&files, "files", false, "open on the Files tab")
 	root.Flags().BoolVar(&recipes, "recipes", false, "open on the Recipes tab")
-	root.AddCommand(a.recipeCmd(), a.planCmd(), a.versionCmd())
+	root.AddCommand(a.recipeCmd(), a.planCmd(), a.watchCmd(), a.versionCmd())
 
 	if err := root.Execute(); err != nil {
 		fmt.Fprintln(os.Stderr, "space:", err)

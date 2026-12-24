@@ -28,7 +28,6 @@ file() {
 
 file Movies/screen-recording-march.mov 24 241
 file Movies/holiday.mp4 9 30
-file Downloads/Xcode_16.1.xip 14 290
 file Downloads/ubuntu-24.04-live-server-arm64.iso 11 380
 file Downloads/notes.pdf 1 500
 file Projects/ml/data/events-2025.parquet 18 120
@@ -42,6 +41,33 @@ file .npm/_cacache/content/blob 6 60
 file .cache/tool/index 3 20
 file Library/Caches/com.example.app/cache.db 5 10
 file Library/Application\ Support/Example/data.sqlite 4 3
+
+# Suggestions: space only suggests from 500 MB up. One file of that size is
+# written; the rest are APFS clones of it, which count in full and take nothing.
+big() { # <path> <days old>
+  mkdir -p "$(dirname "$1")"
+  if [ -z "${blob:-}" ]; then
+    dd if=/dev/zero of="$1" bs=1048576 count=480 2>/dev/null
+    blob="$1"
+  else
+    rm -f "$1"
+    cp -c "$blob" "$1"
+  fi
+  touch -a -m -t "$(date -v-"$2"d +%Y%m%d%H%M)" "$1"
+}
+project() { # <path> <days old>: a project nobody has touched since
+  big "$1/node_modules/big-lib/bundle.js" "$2"
+  echo '{"name":"fixture"}' > "$1/package.json"
+  echo '{}' > "$1/package-lock.json"
+  find "$1" -exec touch -m -t "$(date -v-"$2"d +%Y%m%d%H%M)" {} +
+}
+big .npm/_cacache/content/big 3
+big Library/Caches/pip/http/big 3
+big Library/Caches/Google/Chrome/big 3
+big Downloads/Xcode_16.1.xip 290
+big Movies/keynote-2025.mov 300
+project Projects/old-landing 260
+project Projects/next-demo 245
 
 # A sparse file: large on paper, small on disk.
 mkdir -p VMs

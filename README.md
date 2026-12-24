@@ -5,7 +5,7 @@ See what takes up your Mac's disk, and clean it safely, from the terminal.
 ```
 ▇▅▂ space  ~/                                 Macintosh HD  ████████████████████░░░░  82 GB free of 494
 
- Folders  Files  Recipes 3                                   1.2M files · 6.1 s · by size on disk ↓
+ Folders  Files  Recipes 3  Suggestions 9                                    9 suggestions · 30.7 GB
 ─━━━━━━━─────────────────────────────────────────────────────────────────────────────────────────────
     Library/        ██████████████████████████████    148.2 GB    46%
   ◆ .local/         ███████▊                           38.4 GB    12%   podman machine
@@ -56,6 +56,60 @@ behind with the reason, such as macOS not allowing it without Full Disk Access.
 space shows the folder it is started in and never goes above it. Started above
 your home folder (in `/` or `/Users`), it only looks: nothing can be removed.
 
+## Suggestions
+
+When the scan is over, space looks through it for what could go, and says why.
+The Suggestions tab opens once there is something to show; until then, and when
+nothing of 500 MB or more is found, it stays grey.
+
+```
+ SAFE TO CLEAR  rebuilt when needed · preselected                                          8.0 GB
+ [✓] ● npm cache                          4.2 GB   ~/.npm/_cacache · refilled on the next install
+ [✓] ● Xcode build output                 2.9 GB   DerivedData · Xcode rebuilds it
+ [✓] ● pip cache                          900 MB   ~/Library/Caches/pip · refilled on the next install
+
+ WORTH A LOOK  you decide · not marked                                                    20.9 GB
+ [ ]   Installers in Downloads × 3        9.4 GB   .dmg .iso .xip · none opened in 45 days
+     ◆ Unused Podman images               6.4 GB   opens the recipe · 1 machine · 6 images
+ [ ]   node_modules in 4 projects         5.1 GB   projects not touched for 8 months
+
+ YOURS  only shown · open in Finder                                                       14.2 GB
+  ○    screen-recording-march.mov        14.2 GB   not opened in 241 days · ~/Movies
+```
+
+- **Safe to clear** is a short list of caches space can vouch for: npm, pip,
+  Homebrew, Yarn, Gradle, CocoaPods, the Go build cache, Xcode's DerivedData
+  and Spotify. Only these are marked for you.
+- **Worth a look** is for you to decide: installers in Downloads not opened for
+  a month, `node_modules` of projects nobody touched for half a year (only with
+  a lock file next to them), other large caches, and recipes with something to
+  remove.
+- **Yours** is only shown: large files not opened for half a year, iPhone
+  backups that a newer one has replaced, and caches that hold more than a cache.
+
+`→` says why and lists every path, `x` stops suggesting a row for good, `h`
+shows what is hidden. Only the folder you opened is looked at.
+
+Caches and `node_modules` are deleted right away, since in the Trash they would
+go on taking the space. Installers do not come back, so before their step runs
+the plan asks you to type `delete`, or `1` sends them to the Trash instead.
+
+### A weekly check
+
+```
+space watch            choose when to check and from how much to speak up
+space watch --off      stop
+```
+
+Nothing is scheduled until you turn it on here. macOS then starts space once a
+week; it measures the caches from *Safe to clear*, shows a notification when
+there is enough of them, and exits. It never removes anything. The notification
+has no buttons and not the icon of space: macOS gives those to signed
+applications only. Run `space watch --off` before you uninstall space.
+
+> The path of the Spotify cache has not been checked on a Mac with Spotify, and
+> the scheduled check has only been run by hand, not yet by launchd.
+
 ## Recipes
 
 A recipe handles what you cannot simply delete.
@@ -99,6 +153,8 @@ space recipe claude --dry-run   show a plan and change nothing
 space recipe claude             show the plan, ask, then run it
 space recipe git -p ~/work      the Git plan for the repositories under ~/work
 space plan --script > clean.sh  every plan, as a shell script
+
+space watch                     check every week, and say when there is enough to clear
 ```
 
 ### Keys
@@ -106,13 +162,14 @@ space plan --script > clean.sh  every plan, as a shell script
 | Key | Does |
 | --- | --- |
 | `↑` `↓` `→` `←` | move, open a folder, go to the parent |
-| `tab` | Folders · Files · Recipes |
+| `tab` | Folders · Files · Recipes · Suggestions |
 | `space` | mark a row |
 | `enter` | plan for the marked rows |
 | `d` / `D` | plan: move to the Trash / delete forever |
 | `r` | open the recipe of a `◆` row |
 | `/` | search |
 | `o` | reveal in Finder |
+| `x` / `h` | on Suggestions: don’t suggest again / show what is hidden |
 | `t` | theme: system → light → dark |
 | `?` | every key |
 
@@ -149,8 +206,9 @@ it.
 | Path | What |
 | --- | --- |
 | `~/.config/space/config.toml` | your settings; space only reads it |
-| `~/.local/state/space/state.json` | the theme picked with `t`, pinned projects, hidden recipes, the Git rule |
+| `~/.local/state/space/state.json` | the theme picked with `t`, pinned projects, hidden recipes and suggestions, the Git rule, the choice made in `space watch` |
 | `~/.local/state/space/git/` | where a bundle is written on its way to the Trash; empty between runs |
+| `~/Library/LaunchAgents/dev.space.watch.plist` | the weekly check, only while it is turned on |
 | `~/.local/state/space/YYYY-MM-DD.log` | every plan that ran, with the output of each step |
 
 ## Full Disk Access
@@ -192,6 +250,8 @@ cmd/space           entry point
 pkg/recipe          the recipe contract
 internal/scan       parallel disk scanner
 internal/classify   which path is removed how
+internal/suggest    what could go, and why
+internal/watch      the weekly check: launchd job, form, notification
 internal/engine     runs plans: the only code that changes the disk
 internal/recipes    trash, docker, podman, simulators, git, agents (Claude Code, Codex)
 internal/ui         theme, drawing kit, screens, status for the terminal

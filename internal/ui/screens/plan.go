@@ -27,6 +27,9 @@ type PlanSpec struct {
 	Options recipe.Options
 	// Measure reads the recipe's own number before, during and after.
 	Measure func(ctx context.Context) (string, int64, bool)
+	// Word is what the user types before a step that cannot be undone runs.
+	// Empty: enter is pressed twice.
+	Word string
 }
 
 func (s PlanSpec) crumbs(c *Ctx, last string) []kit.Span {
@@ -44,6 +47,7 @@ type Plan struct {
 	spec     PlanSpec
 	cur, off int
 	confirm  bool
+	word     string // typed so far, when the plan asks for a word
 	toast    toast
 
 	editing bool
@@ -62,7 +66,7 @@ func NewPlan(c *Ctx, spec PlanSpec) *Plan {
 }
 
 func (p *Plan) Title() string { return strings.ToLower(p.spec.Plan.Title) + " — plan" }
-func (p *Plan) Typing() bool  { return p.editing }
+func (p *Plan) Typing() bool  { return p.editing || p.word != "" }
 
 func (p *Plan) Update(msg tea.Msg) (Screen, tea.Cmd) {
 	key, ok := msg.(tea.KeyPressMsg)
@@ -99,6 +103,9 @@ func (p *Plan) Update(msg tea.Msg) (Screen, tea.Cmd) {
 		return p, nil
 	}
 
+	if p.wordKey(k) {
+		return p, nil
+	}
 	if k != "enter" {
 		p.confirm = false
 	}
@@ -139,12 +146,13 @@ func (p *Plan) Update(msg tea.Msg) (Screen, tea.Cmd) {
 			p.spec.Plan = plan
 			p.cur = min(p.cur, len(plan.Steps)-1)
 			p.fold = newFold(plan)
+			p.word = ""
 		}
 	case "enter":
 		if len(steps) == 0 {
 			break
 		}
-		if p.irreversible() && !p.confirm {
+		if p.irreversible() && !p.asksWord() && !p.confirm {
 			p.confirm = true
 			break
 		}
@@ -188,7 +196,8 @@ func (p *Plan) Lines() []string {
 		kit.Blank(t, w),
 	}
 
-	visible := max(1, (c.H-len(top)-4)/4)
+	bottom := p.bottom(hints, p.action())
+	visible := max(1, (c.H-len(top)-len(bottom))/4)
 	p.off = kit.Window(p.cur, p.off, len(plan.Steps), visible)
 	for i := p.off; i < len(plan.Steps) && i < p.off+visible; i++ {
 		top = append(top, p.stepRows(i)...)
@@ -198,7 +207,7 @@ func (p *Plan) Lines() []string {
 			kit.Sp(t.S(t.Faint), fmt.Sprintf("     ↓ %s more", humanize.Plural(n, "step"))),
 		}, nil)
 	}
-	return kit.Frame(t, w, c.H, top, p.bottom(hints, p.action()))
+	return kit.Frame(t, w, c.H, top, bottom)
 }
 
 // stepRows draws one step: its title and tag, its command, why, and a gap.
@@ -280,7 +289,11 @@ func (p *Plan) bottom(hints []kit.Hint, action string) []string {
 			right = append(right, kit.Sp(t.S(t.Text), fmt.Sprintf("   %d ", i+1)), kit.Sp(t.S(bc), box), kit.Sp(muted, " "+tg.Label))
 		}
 	}
-	bottom := []string{kit.Rule(t, w)}
+	var bottom []string
+	if p.asksWord() {
+		bottom = p.wordBox()
+	}
+	bottom = append(bottom, kit.Rule(t, w))
 	if msg := p.toast.get(); msg != "" {
 		bottom = append(bottom, kit.Row(w, t.Base(), []kit.Span{kit.Sp(t.S(t.Strong), msg)}, nil))
 	} else {
@@ -290,6 +303,10 @@ func (p *Plan) bottom(hints []kit.Hint, action string) []string {
 	switch {
 	case p.editing:
 		hints = []kit.Hint{{"enter", "save"}, {"esc", "cancel"}}
+		action = ""
+	case !p.allowed():
+		// Drawn as it will read, but not as something to press yet.
+		sum = []kit.Span{kit.Sp(t.S(t.Faint), "⏎ "+action)}
 		action = ""
 	case p.confirm:
 		sum = []kit.Span{kit.Sp(t.S(t.Danger), "this cannot be undone — press enter again")}

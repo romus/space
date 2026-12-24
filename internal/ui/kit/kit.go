@@ -3,6 +3,7 @@
 package kit
 
 import (
+	"image/color"
 	"math"
 	"strings"
 
@@ -177,6 +178,7 @@ type Tab struct {
 	Label string
 	Badge string // a count shown after the label
 	Mark  bool   // draw the badge in the recipe colour
+	Off   bool   // cannot be opened now
 }
 
 // Tabs draws a tab bar and the rule under it. The rule is heavier under the
@@ -187,8 +189,11 @@ func Tabs(t *theme.Theme, w int, tabs []Tab, active int, right []Span) (line, ru
 	for i, tab := range tabs {
 		text := tab.Label
 		st := t.S(t.Muted)
-		if i == active {
+		switch {
+		case i == active:
 			st = t.S(t.Strong).Bold(true)
+		case tab.Off:
+			st = t.S(t.Off)
 		}
 		left = append(left, Sp(t.Base(), " "), Sp(st, text))
 		n := Width(text)
@@ -206,7 +211,8 @@ func Tabs(t *theme.Theme, w int, tabs []Tab, active int, right []Span) (line, ru
 		}
 		x += n + 2
 	}
-	line = Row(w, t.Base(), left, right)
+	// The tabs stay whole: the status next to them gives way.
+	line = Row(w, t.Base(), left, cut(right, w-spansWidth(left)-1))
 	start = min(start, w)
 	length = min(length, w-start)
 	rule = t.S(t.Rule).Render(strings.Repeat("─", start)) +
@@ -269,10 +275,15 @@ func Footer(t *theme.Theme, w int, hints []Hint, summary []Span, key, action str
 
 // Box frames pre-rendered lines. Every line must be exactly w-4 columns.
 func Box(t *theme.Theme, w int, lines []string) []string {
+	return BoxIn(t, t.BoxBorder, w, lines)
+}
+
+// BoxIn is Box with a border of another colour.
+func BoxIn(t *theme.Theme, border color.Color, w int, lines []string) []string {
 	if w < 4 {
 		return lines
 	}
-	b := t.S(t.BoxBorder)
+	b := t.S(border)
 	out := []string{b.Render("╭" + strings.Repeat("─", w-2) + "╮")}
 	for _, l := range lines {
 		out = append(out, b.Render("│")+t.Base().Render(" ")+l+t.Base().Render(" ")+b.Render("│"))

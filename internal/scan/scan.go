@@ -44,6 +44,7 @@ type Dir struct {
 
 	OldFiles   int32     // own files not opened for a year or more
 	ModTime    time.Time // of the directory itself
+	Edited     int64     // when the newest of its own files was changed, Unix time
 	Unreadable bool      // could not be opened (no permission)
 	Dataless   bool      // iCloud placeholder, not entered
 	Bundle     bool      // opaque package: shown as a single item
@@ -263,6 +264,7 @@ func (s *Scanner) walk(d *Dir) []*Dir {
 
 	var (
 		ownSize, ownFiles int64
+		edited            int64
 		old               int32
 		children, todo    []*Dir
 	)
@@ -276,6 +278,7 @@ func (s *Scanner) walk(d *Dir) []*Dir {
 			ownSize += size
 			ownFiles++
 			if st.Mode&syscall.S_IFMT == syscall.S_IFREG {
+				edited = max(edited, st.Mtimespec.Sec)
 				atime := time.Unix(st.Atimespec.Sec, st.Atimespec.Nsec)
 				if s.now.Sub(atime) > staleAfter {
 					old++
@@ -315,7 +318,7 @@ func (s *Scanner) walk(d *Dir) []*Dir {
 		}
 	}
 
-	d.OldFiles = old
+	d.OldFiles, d.Edited = old, edited
 	s.mu.Lock()
 	d.dirs = children
 	s.mu.Unlock()

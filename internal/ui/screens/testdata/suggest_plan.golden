@@ -1,0 +1,29 @@
+▇▅▂ space  Suggestions › Plan
+
+Here’s what will happen  3 steps · ≈ 22 s · nothing has run yet
+
+  1  Clear 3 caches                                                                                              SAFE
+     $ rm -rf -- ~/.npm/_cacache ~/Library/Developer/Xcode/DerivedData ~/Library/Caches/pip
+     8.0 GB. Filled again when it is needed.
+
+  2  Remove node_modules in 4 projects                                                                           SAFE
+     $ rm -rf -- ~/work/old-landing/node_modules ~/work/next-demo/node_modules ~/work/pdf-tool/node_modules … +1 more
+     5.1 GB. Every project has its lock file: an install brings them back.
+
+  3  Delete 3 installers                                                                                 IRREVERSIBLE
+     $ rm -rf -- ~/Downloads/Xcode_16.1.xip ~/Downloads/ubuntu.iso ~/Downloads/tool.dmg
+     9.4 GB: Xcode_16.1.xip, ubuntu.iso, +1. They do not go to the Trash.
+
+
+
+
+
+
+╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Step 3 can’t be undone: 9.4 GB will not go to the Trash.                                                           │
+│ Type delete to allow it  ▏dele▍     ▕  or 1 — installers to the Trash instead                                      │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+frees   ≈ 22.5 GB                                                                        1 [ ] installers to the Trash
+
+e edit step  c copy as script  esc back                                                    ⏎ run and reclaim ≈ 22.5 GB

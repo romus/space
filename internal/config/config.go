@@ -8,6 +8,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -104,7 +105,18 @@ type State struct {
 	Hidden   []string            `json:"hidden,omitempty"`    // recipes hidden with x
 	GitKeep  []string            `json:"git_keep,omitempty"`  // Git: branch names that stay
 
+	// NotSuggested are the findings never to suggest again, by their ids.
+	NotSuggested []string `json:"not_suggested,omitempty"`
+	Watch        Watch    `json:"watch,omitzero"` // space watch: when, and from how much
+
 	path string
+}
+
+// Watch is what the user chose for the scheduled check. Whether it is on is
+// not here: that is the file launchd reads.
+type Watch struct {
+	Every string `json:"every,omitempty"`
+	GB    int    `json:"gb,omitempty"`
 }
 
 // LoadState reads state.json. A missing or broken file gives empty state.
@@ -150,17 +162,26 @@ func (s *State) IsHidden(id string) bool {
 }
 
 // SetHidden hides or shows a recipe.
-func (s *State) SetHidden(id string, hidden bool) {
-	out := s.Hidden[:0:0]
-	for _, h := range s.Hidden {
-		if h != id {
-			out = append(out, h)
+func (s *State) SetHidden(id string, hidden bool) { s.Hidden = with(s.Hidden, id, hidden) }
+
+// IsSuggested reports whether a finding may be suggested.
+func (s *State) IsSuggested(id string) bool { return !slices.Contains(s.NotSuggested, id) }
+
+// SetSuggested allows a finding again, or stops suggesting it.
+func (s *State) SetSuggested(id string, on bool) { s.NotSuggested = with(s.NotSuggested, id, !on) }
+
+// with is a list with an id in it once, or not at all.
+func with(list []string, id string, in bool) []string {
+	out := list[:0:0]
+	for _, v := range list {
+		if v != id {
+			out = append(out, v)
 		}
 	}
-	if hidden {
+	if in {
 		out = append(out, id)
 	}
-	s.Hidden = out
+	return out
 }
 
 // PinnedSet returns the pinned projects of a recipe as a set.

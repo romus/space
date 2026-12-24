@@ -55,10 +55,12 @@ type Theme struct {
 	Strong     color.Color // current row, active tab, totals
 	Muted      color.Color // labels, percentages, explanations
 	Faint      color.Color // column headers, IDs, second-line paths
+	Off        color.Color // a tab that cannot be opened yet
 	Subtle     color.Color // commands, disk gauge, filter chips
 	Found      color.Color // the FOUND column of recipes
 	Rule       color.Color // horizontal lines
 	BoxBorder  color.Color // info box and log frame
+	RiskBorder color.Color // box that asks to confirm what cannot be undone
 	ChipBorder color.Color // filter chip frame
 	KeyBorder  color.Color // frame around the primary key
 	Selection  color.Color // background of the current row
@@ -89,10 +91,12 @@ func DarkTheme() *Theme {
 		Strong:     hex("#FFFFFF"),
 		Muted:      hex("#8B8B93"),
 		Faint:      hex("#6E6E76"),
+		Off:        hex("#55555C"),
 		Subtle:     hex("#C9C9CE"),
 		Found:      hex("#A8A8AF"),
 		Rule:       hex("#232328"),
 		BoxBorder:  hex("#26262C"),
+		RiskBorder: hex("#4A2E2C"),
 		ChipBorder: hex("#34343B"),
 		KeyBorder:  hex("#5A5A62"),
 		Selection:  hex("#26262B"),
@@ -116,10 +120,12 @@ func LightTheme() *Theme {
 		Strong:     hex("#000000"),
 		Muted:      hex("#6A6A72"),
 		Faint:      hex("#74747C"),
+		Off:        hex("#B4B4BB"),
 		Subtle:     hex("#3A3A40"),
 		Found:      hex("#55555C"),
 		Rule:       hex("#E4E4E7"),
 		BoxBorder:  hex("#DEDEE2"),
+		RiskBorder: hex("#F0C8C2"),
 		ChipBorder: hex("#CFCFD4"),
 		KeyBorder:  hex("#B8B8BE"),
 		Selection:  hex("#EDEDF0"),
@@ -165,6 +171,15 @@ func (t *Theme) S(fg color.Color) lipgloss.Style {
 		return lipgloss.NewStyle()
 	}
 	return t.Base().Foreground(fg)
+}
+
+// Inline is a foreground colour over whatever the terminal shows, for the few
+// lines space prints without taking over the window.
+func (t *Theme) Inline(fg color.Color) lipgloss.Style {
+	if t.NoColor {
+		return lipgloss.NewStyle()
+	}
+	return lipgloss.NewStyle().Foreground(fg)
 }
 
 // On is S drawn over another background, such as the current row.

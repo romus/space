@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/romus/space/internal/config"
+	"github.com/romus/space/internal/watch"
 )
 
 // tree makes a home folder with a few folders and a file in it.
@@ -27,6 +28,34 @@ func tree(t *testing.T) config.Paths {
 		t.Fatal(err)
 	}
 	return config.Paths{Home: home}
+}
+
+// The check works in a sandbox from start to end, and tells nobody.
+func TestWatchInASandbox(t *testing.T) {
+	home := tree(t).Home
+	t.Setenv("SPACE_HOME", home)
+	a := &app{}
+	if err := a.load(); err != nil {
+		t.Fatal(err)
+	}
+	job, err := watch.NewJob(a.paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	if err := a.startWatching(&out, job, watch.Load(a.state)); err != nil {
+		t.Fatal(err)
+	}
+	if !job.On() || !strings.Contains(out.String(), "launchd was not told") {
+		t.Fatalf("on: %v, said:\n%s", job.On(), out.String())
+	}
+	out.Reset()
+	if err := a.checkNow(&out); err != nil || !strings.Contains(out.String(), "under the 5 GB you asked for") {
+		t.Fatalf("%v:\n%s", err, out.String())
+	}
+	if err := a.stopWatching(&out, job); err != nil || job.On() {
+		t.Fatalf("%v, on: %v", err, job.On())
+	}
 }
 
 func TestResolveRoot(t *testing.T) {

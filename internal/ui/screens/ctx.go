@@ -34,6 +34,9 @@ type Ctx struct {
 	Env   recipe.Env
 	Root  string // folder being scanned
 	Mode  theme.Mode
+
+	// SuggestMin is the smallest finding worth suggesting; 0 is the default.
+	SuggestMin int64
 }
 
 // Home is the home directory.

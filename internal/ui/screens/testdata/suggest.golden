@@ -1,0 +1,29 @@
+▇▅▂ space  ~/
+
+ Folders  Files  Recipes 1  Suggestions 7                                                             checked just now
+────────────────────────────━━━━━━━━━━━━━─────────────────────────────────────────────────────────────────────────────
+ SAFE TO CLEAR  rebuilt when needed · preselected                                                              8.0 GB
+ [✓] ● npm cache                                      4.2 GB   ~/.npm/_cacache · refilled on the next install
+ [✓] ● Xcode build output                             2.9 GB   DerivedData · Xcode rebuilds it
+ [✓] ● pip cache                                      900 MB   ~/Library/Caches/pip · refilled on the next install
+
+ WORTH A LOOK  you decide · not marked                                                                        20.9 GB
+ [ ]   Installers in Downloads × 3                    9.4 GB   .dmg .iso .xip · none opened in 45 days
+     ◆ Unused Podman images                           6.4 GB   opens the recipe · no machine
+ [ ]   node_modules in 4 projects                     5.1 GB   projects not touched for 8 months
+
+ YOURS  only shown · open in Finder                                                                           14.2 GB
+  ○    march.mov                                     14.2 GB   not opened in 241 days · ~/Movies
+
+
+
+
+
+
+
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+node_modules in 4 projects · old-landing, next-demo, pdf-tool, +1
+Nothing in them changed since April 2026. An install with their lock files brings them back.
+
+␣ mark  → why  x don’t suggest again                                                       3 marked · 8.0 GB  ▏⏎▕ plan

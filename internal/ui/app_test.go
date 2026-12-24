@@ -98,8 +98,13 @@ func newHarness(t *testing.T, mode theme.Mode) *harness {
 
 // newHarnessAt opens the app on a folder chosen relative to the sandbox home.
 func newHarnessAt(t *testing.T, mode theme.Mode, root func(home string) string) *harness {
+	return newHarnessWith(t, Options{Mode: mode}, root)
+}
+
+func newHarnessWith(t *testing.T, opt Options, root func(home string) string) *harness {
 	paths := sandbox(t)
-	app := New(Options{Root: root(paths.Home), Mode: mode, Paths: paths, State: config.LoadState(paths)})
+	opt.Root, opt.Paths, opt.State = root(paths.Home), paths, config.LoadState(paths)
+	app := New(opt)
 	h := &harness{t: t, app: app}
 	h.run(app.init)
 	h.send(tea.WindowSizeMsg{Width: 122, Height: 30})
@@ -136,13 +141,17 @@ func (h *harness) run(cmd tea.Cmd) {
 	}
 }
 
+// analysed is what the tab bar says once the scan is over and there is
+// nothing to suggest: everything in the sandbox is far under 500 MB.
+const analysed = "nothing to suggest over 500 MB"
+
 // settle lets the scan finish and the screen catch up.
 func (h *harness) settle() {
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
 		h.app.c.Frame++
 		h.run(h.app.broadcast(screens.TickMsg{}))
-		if strings.Contains(h.screen(), "by size on disk") || len(h.app.stack) > 1 {
+		if strings.Contains(h.screen(), analysed) || strings.Contains(h.screen(), " suggestions · ") || len(h.app.stack) > 1 {
 			break
 		}
 		time.Sleep(20 * time.Millisecond)
@@ -266,7 +275,7 @@ func TestEveryLineFillsTheWindow(t *testing.T) {
 
 func TestOverviewShowsFoldersBySize(t *testing.T) {
 	h := newHarness(t, theme.Dark)
-	h.want("space", "Folders", "Files", "Recipes 1", "by size on disk", "free of")
+	h.want("space", "Folders", "Files", "Recipes 1", "Suggestions", analysed, "free of")
 	h.want("Movies/", "Downloads/", "Documents/", ".npm/", ".claude/")
 	h.want("npm cache", "Claude Code")
 	t.Log("\n" + h.screen())
@@ -322,7 +331,7 @@ func TestMarkPlanRunMovesToTrash(t *testing.T) {
 
 	h.key("enter") // back to overview, rescan
 	h.settle()
-	h.want("Folders", "by size on disk")
+	h.want("Folders", analysed)
 }
 
 // statuses is every status report written to the terminal, without the

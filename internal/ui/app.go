@@ -30,6 +30,8 @@ type Options struct {
 	Mode  theme.Mode   // system, light or dark
 	Paths config.Paths // where config and state live
 	State *config.State
+
+	SuggestMin int64 // smallest finding worth suggesting; 0 is the default
 }
 
 const (
@@ -68,6 +70,8 @@ func New(opt Options) *App {
 		State: opt.State,
 		Root:  opt.Root,
 		Mode:  opt.Mode,
+
+		SuggestMin: opt.SuggestMin,
 		Env: recipe.Env{Home: opt.Paths.Home, Run: engine.Reader{}, Now: time.Now,
 			Root: opt.Paths.RecipeRoot(opt.Root), StateDir: opt.Paths.StateDir},
 	}
